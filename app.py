@@ -8,7 +8,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Streamlit 기본 UI 숨김 및 완전한 블랙 배경 적용
 st.markdown("""
     <style>
         .stApp {
@@ -98,7 +97,7 @@ game_html = """
   .horror-vignette {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    box-shadow: inset 0 0 100px 40px #000000;
+    box-shadow: inset 0 0 110px 45px #000000;
     pointer-events: none;
     z-index: 6;
     opacity: 0;
@@ -214,8 +213,8 @@ game_html = """
       <p id="overlay-desc">
         순차적으로 울리는 8-BIT 신호와<br>
         하얀 선의 경로를 기억하십시오.<br><br>
-        화면이 암전되면 기억에 의존해<br>
-        목적지까지 이동해야 합니다.<br><br>
+        STAGE 1~3은 워밍업 구간입니다.<br>
+        하지만 STAGE 4는 다릅니다...<br><br>
         [조작: 방향키 / WASD / 하단 버튼]
       </p>
       <button type="button" id="start-btn">INSERT COIN / START</button>
@@ -257,22 +256,15 @@ game_html = """
   const vignette = document.getElementById('vignette');
   const crashScreen = document.getElementById('crash-screen');
 
-  // 오디오 초기화 (Streamlit iframe 보안 정책 예외 처리 포함)
   let audioCtx = null;
   function initAudio() {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) {
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
       }
-    } catch (e) {
-      console.warn("Audio blocked by sandbox:", e);
-    }
+    } catch (e) {}
   }
 
   function playTone(freq, duration, type = 'square', vol = 0.12) {
@@ -291,17 +283,17 @@ game_html = """
     } catch (e) {}
   }
 
+  // Stage 1~3은 직관적이고 쉽게, Stage 4는 극악 공포 난이도로 설정
   const STAGE_CONFIG = {
-    1: { grid: 8,  minSteps: 10, revealMs: 260, timeLimit: 30, hidePlayer: false, horror: false },
-    2: { grid: 10, minSteps: 16, revealMs: 190, timeLimit: 30, hidePlayer: false, horror: false },
-    3: { grid: 12, minSteps: 24, revealMs: 140, timeLimit: 25, hidePlayer: false, horror: false },
-    4: { grid: 14, minSteps: 34, revealMs: 95,  timeLimit: 18, hidePlayer: true,  horror: true  }
+    1: { grid: 5,  minSteps: 6,  revealMs: 360, timeLimit: 45, hidePlayer: false, horror: false },
+    2: { grid: 6,  minSteps: 9,  revealMs: 300, timeLimit: 45, hidePlayer: false, horror: false },
+    3: { grid: 7,  minSteps: 12, revealMs: 250, timeLimit: 40, hidePlayer: false, horror: false },
+    4: { grid: 12, minSteps: 26, revealMs: 110, timeLimit: 20, hidePlayer: true,  horror: true  }
   };
 
   let currentStage = 1;
   let gameState = 'MENU';
   let path = [];
-  let fakePaths = [];
   let revealedCount = 0;
   let playerPos = { x: 0, y: 0 };
   let playerStepIndex = 0;
@@ -310,9 +302,10 @@ game_html = """
   let revealInterval = null;
   let horrorDroneInterval = null;
   let glitchTimer = 0;
+  let bumpFlashTimer = 0;
 
   function generateRandomPath(gridSize, targetLength) {
-    for (let attempt = 0; attempt < 300; attempt++) {
+    for (let attempt = 0; attempt < 400; attempt++) {
       let startX = Math.floor(Math.random() * gridSize);
       let startY = Math.floor(Math.random() * gridSize);
       let visited = new Set([startX + ',' + startY]);
@@ -386,28 +379,17 @@ game_html = """
     hintText.innerText = 'STEP: 0 / ' + (path.length - 1);
     timerDisplay.innerText = 'TIME: ' + cfg.timeLimit + 's';
 
-    fakePaths = [];
-    if (stage >= 3) {
-      const count = stage === 4 ? 5 : 2;
-      for (let i = 0; i < count; i++) {
-        let branchFrom = path[Math.floor(Math.random() * (path.length - 2)) + 1];
-        let fx = Math.min(cfg.grid - 1, Math.max(0, branchFrom.x + (Math.random() > 0.5 ? 1 : -1)));
-        let fy = Math.min(cfg.grid - 1, Math.max(0, branchFrom.y + (Math.random() > 0.5 ? 1 : -1)));
-        fakePaths.push([branchFrom, { x: fx, y: fy }]);
-      }
-    }
-
     revealInterval = setInterval(() => {
       revealedCount++;
       const baseFreq = cfg.horror ? 180 : 440;
-      const stepFreq = baseFreq + (revealedCount * (cfg.horror ? -3 : 22));
-      playTone(Math.max(70, stepFreq), 0.11, cfg.horror ? 'sawtooth' : 'square', 0.14);
+      const stepFreq = baseFreq + (revealedCount * (cfg.horror ? -3 : 28));
+      playTone(Math.max(70, stepFreq), 0.12, cfg.horror ? 'sawtooth' : 'square', 0.14);
 
       if (revealedCount >= path.length) {
         clearInterval(revealInterval);
         setTimeout(() => {
           startPlayPhase(stage);
-        }, cfg.horror ? 250 : 550);
+        }, cfg.horror ? 300 : 750);
       }
     }, cfg.revealMs);
   }
@@ -418,7 +400,7 @@ game_html = """
     phaseDisplay.innerText = cfg.horror ? 'WHERE ARE YOU?' : 'GO!';
     timeLeft = cfg.timeLimit;
 
-    playTone(cfg.horror ? 65 : 220, 0.25, 'triangle', 0.15);
+    playTone(cfg.horror ? 65 : 260, 0.22, 'triangle', 0.14);
 
     timerInterval = setInterval(() => {
       timeLeft--;
@@ -461,7 +443,7 @@ game_html = """
       if (cfg.horror) {
         playTone(90 + Math.random() * 30, 0.08, 'sawtooth', 0.1);
       } else {
-        playTone(520 + playerStepIndex * 18, 0.07, 'square', 0.1);
+        playTone(520 + playerStepIndex * 22, 0.08, 'square', 0.1);
       }
 
       if (playerStepIndex === path.length - 1) {
@@ -475,7 +457,7 @@ game_html = """
           setTimeout(() => {
             currentStage++;
             setupStage(currentStage);
-          }, 1200);
+          }, 1100);
         } else {
           gameState = 'MENU';
           vignette.style.opacity = '0';
@@ -491,17 +473,23 @@ game_html = """
   }
 
   function triggerPenalty() {
-    playTone(110, 0.25, 'sawtooth', 0.2);
-
     if (currentStage === 4) {
+      // Stage 4: 가차 없이 3초 차감 + 시작점 강제 귀환
+      playTone(95, 0.28, 'sawtooth', 0.22);
       timeLeft = Math.max(1, timeLeft - 3);
       timerDisplay.innerText = 'TIME: ' + timeLeft + 's';
       playerPos = { x: path[0].x, y: path[0].y };
       playerStepIndex = 0;
       hintText.innerText = 'STEP: ? / ' + (path.length - 1);
-      glitchTimer = 12;
+      glitchTimer = 14;
     } else {
-      handleFail('WRONG PATH!');
+      // Stage 1~3: 처음부터 다시 시작하지 않고 제자리에서 부드럽게 경고만 줌!
+      playTone(180, 0.12, 'triangle', 0.15);
+      bumpFlashTimer = 8;
+      phaseDisplay.innerText = 'TRY AGAIN!';
+      setTimeout(() => {
+        if (gameState === 'PLAY') phaseDisplay.innerText = 'GO!';
+      }, 450);
     }
   }
 
@@ -539,8 +527,9 @@ game_html = """
   }
 
   function drawPlayerPin(cx, cy, cellSize) {
-    ctx.fillStyle = '#ffffff';
-    const s = Math.max(3, Math.floor(cellSize / 7));
+    ctx.fillStyle = bumpFlashTimer > 0 ? '#777777' : '#ffffff';
+    if (bumpFlashTimer > 0) bumpFlashTimer--;
+    const s = Math.max(4, Math.floor(cellSize / 8));
     ctx.fillRect(cx - s, cy - s * 2, s * 2, s);
     ctx.fillRect(cx - s * 2, cy - s, s * 4, s * 2);
     ctx.fillRect(cx - s, cy + s, s * 2, s);
@@ -561,11 +550,12 @@ game_html = """
     const cfg = STAGE_CONFIG[currentStage];
     const cellSize = canvas.width / cfg.grid;
 
+    // Stage 1~3은 격자 점이 뚜렷하게 보여 위치 파악이 쉬움
     if (!cfg.horror) {
-      ctx.fillStyle = '#222222';
+      ctx.fillStyle = '#3a3a3a';
       for (let x = 0; x < cfg.grid; x++) {
         for (let y = 0; y < cfg.grid; y++) {
-          ctx.fillRect(x * cellSize + cellSize / 2 - 1, y * cellSize + cellSize / 2 - 1, 2, 2);
+          ctx.fillRect(x * cellSize + cellSize / 2 - 2, y * cellSize + cellSize / 2 - 2, 4, 4);
         }
       }
     }
@@ -585,7 +575,7 @@ game_html = """
 
     if (gameState === 'REVEAL' && revealedCount > 0) {
       ctx.strokeStyle = cfg.horror ? '#888888' : '#ffffff';
-      ctx.lineWidth = cfg.horror ? 3 : 5;
+      ctx.lineWidth = cfg.horror ? 3 : 6;
       ctx.lineCap = 'square';
       ctx.beginPath();
 
@@ -597,23 +587,12 @@ game_html = """
       }
       ctx.stroke();
 
-      if (fakePaths.length > 0 && revealedCount > Math.floor(path.length / 2)) {
-        ctx.strokeStyle = '#444444';
-        ctx.lineWidth = 2;
-        fakePaths.forEach(fp => {
-          ctx.beginPath();
-          ctx.moveTo(fp[0].x * cellSize + cellSize / 2, fp[0].y * cellSize + cellSize / 2);
-          ctx.lineTo(fp[1].x * cellSize + cellSize / 2, fp[1].y * cellSize + cellSize / 2);
-          ctx.stroke();
-        });
-      }
-
       const tip = path[revealedCount - 1];
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(
-        tip.x * cellSize + cellSize / 2 - 5,
-        tip.y * cellSize + cellSize / 2 - 5,
-        10, 10
+        tip.x * cellSize + cellSize / 2 - 6,
+        tip.y * cellSize + cellSize / 2 - 6,
+        12, 12
       );
 
       if (revealedCount === path.length) {
@@ -623,8 +602,8 @@ game_html = """
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(ex - 8, ey - 8); ctx.lineTo(ex + 8, ey + 8);
-        ctx.moveTo(ex + 8, ey - 8); ctx.lineTo(ex - 8, ey + 8);
+        ctx.moveTo(ex - 9, ey - 9); ctx.lineTo(ex + 9, ey + 9);
+        ctx.moveTo(ex + 9, ey - 9); ctx.lineTo(ex - 9, ey + 9);
         ctx.stroke();
       }
     }
@@ -636,11 +615,24 @@ game_html = """
       drawPlayerPin(pCx, pCy, cellSize);
     } else if (gameState === 'PLAY') {
       if (!cfg.hidePlayer) {
+        // Stage 1~3에서는 이미 지나온 발자취도 희미한 점선으로 남겨주어 직관성 극대화
+        if (playerStepIndex > 0) {
+          ctx.strokeStyle = '#444444';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i <= playerStepIndex; i++) {
+            const tx = path[i].x * cellSize + cellSize / 2;
+            const ty = path[i].y * cellSize + cellSize / 2;
+            if (i === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          }
+          ctx.stroke();
+        }
         drawPlayerPin(pCx, pCy, cellSize);
       }
     } else if (gameState === 'TRANSITION') {
-      ctx.strokeStyle = '#555555';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#666666';
+      ctx.lineWidth = 4;
       ctx.beginPath();
       path.forEach((pt, idx) => {
         const x = pt.x * cellSize + cellSize / 2;
@@ -655,14 +647,12 @@ game_html = """
     requestAnimationFrame(render);
   }
 
-  // 이벤트 바인딩 (클릭 + 터치 동시 지원)
   startBtn.addEventListener('click', startGame);
   document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
   document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
   document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
   document.getElementById('btn-right').addEventListener('click', () => handleMove(1, 0));
 
-  // 게임 화면 아무 곳이나 클릭하면 키보드 포커스 확보
   document.body.addEventListener('click', () => {
     window.focus();
   });
