@@ -172,8 +172,14 @@ game_html = f"""
     transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
   }}
 
+  /* 타이틀 화면에서는 검은 테두리 제거 */
+  body.menu-mode #game-container {{
+    border: none !important;
+    box-shadow: 0 12px 30px rgba(255, 143, 171, 0.22);
+  }}
+
   body.dark-mode #game-container {{
-    border-color: #ffffff;
+    border: 4px solid #ffffff;
     background-color: #000000;
     box-shadow: none;
   }}
@@ -185,21 +191,169 @@ game_html = f"""
     image-rendering: pixelated;
   }}
 
+  /* =========================================================
+     움직이는 CRT 플리커 & 단계별 글리치 레이어
+     ========================================================= */
   .scanlines {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     background: linear-gradient(
       rgba(18, 16, 16, 0) 50%, 
-      rgba(0, 0, 0, 0.35) 50%
+      rgba(0, 0, 0, 0.36) 50%
     );
     background-size: 100% 4px;
     pointer-events: none;
-    z-index: 5;
+    z-index: 7;
     opacity: 0;
   }}
 
   body.dark-mode .scanlines {{
     opacity: 1;
+    animation: scanlineScroll 6s linear infinite, crtFlickerPulse 0.14s infinite;
+  }}
+
+  @keyframes scanlineScroll {{
+    0% {{ background-position: 0 0; }}
+    100% {{ background-position: 0 120px; }}
+  }}
+
+  @keyframes crtFlickerPulse {{
+    0%   {{ opacity: 0.92; }}
+    25%  {{ opacity: 0.78; }}
+    50%  {{ opacity: 0.98; }}
+    75%  {{ opacity: 0.82; }}
+    100% {{ opacity: 0.94; }}
+  }}
+
+  /* 움직이는 수평 플리커 밴드 (위아래로 흐르는 빛/노이즈 줄무늬) */
+  .moving-flicker-band {{
+    position: absolute;
+    top: -30%; left: 0;
+    width: 100%;
+    height: 28%;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.045) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+  }}
+
+  body.dark-mode .moving-flicker-band {{
+    opacity: 1;
+    animation: rollingBar 3.6s linear infinite;
+  }}
+
+  @keyframes rollingBar {{
+    0%   {{ top: -30%; }}
+    100% {{ top: 115%; }}
+  }}
+
+  /* Stage 1~3: 가끔 미세하게 흔들리는 약한 글리치 */
+  #game-container.glitch-mild {{
+    animation: mildContainerGlitch 4.8s infinite;
+  }}
+
+  @keyframes mildContainerGlitch {{
+    0%, 92%, 96%, 100% {{
+      transform: translate(0, 0);
+      filter: none;
+    }}
+    93% {{
+      transform: translate(-2px, 0);
+      filter: brightness(1.18);
+    }}
+    94% {{
+      transform: translate(2px, 1px);
+      filter: contrast(1.25);
+    }}
+    95% {{
+      transform: translate(-1px, 0);
+    }}
+  }}
+
+  /* Stage 4: 극심하게 흔들리고 색수차·왜곡이 터지는 공포 글리치 */
+  #game-container.glitch-extreme {{
+    animation: extremeContainerGlitch 1.35s infinite;
+  }}
+
+  #game-container.glitch-extreme .moving-flicker-band {{
+    background: linear-gradient(
+      180deg,
+      rgba(255, 0, 40, 0) 0%,
+      rgba(255, 40, 40, 0.14) 48%,
+      rgba(0, 255, 255, 0.12) 52%,
+      rgba(255, 0, 40, 0) 100%
+    );
+    animation: rollingBar 1.15s linear infinite;
+  }}
+
+  @keyframes extremeContainerGlitch {{
+    0%, 74%, 83%, 91%, 100% {{
+      transform: translate(0, 0) skewX(0deg);
+      filter: none;
+    }}
+    75% {{
+      transform: translate(-6px, 2px) skewX(-2deg);
+      filter: drop-shadow(4px 0 0 rgba(255, 0, 50, 0.75)) drop-shadow(-4px 0 0 rgba(0, 255, 255, 0.75)) invert(0.08);
+    }}
+    76% {{
+      transform: translate(7px, -2px) skewX(2.5deg);
+      filter: drop-shadow(-5px 0 0 rgba(255, 0, 50, 0.85)) drop-shadow(5px 0 0 rgba(0, 255, 255, 0.85)) contrast(1.6);
+    }}
+    77% {{
+      transform: translate(-3px, 1px) skewX(0deg);
+      filter: invert(0.85);
+    }}
+    78% {{
+      transform: translate(0, 0);
+      filter: none;
+    }}
+    84% {{
+      transform: translate(5px, -1px) skewX(1.5deg);
+      filter: drop-shadow(3px 0 0 rgba(255, 30, 30, 0.8));
+    }}
+    85% {{
+      transform: translate(-5px, 2px) skewX(-1.5deg);
+      filter: drop-shadow(-3px 0 0 rgba(0, 255, 255, 0.8));
+    }}
+    92% {{
+      transform: translate(-8px, 0) skewX(-3deg);
+      filter: invert(0.25) contrast(1.8);
+    }}
+    93% {{
+      transform: translate(6px, 1px) skewX(2deg);
+    }}
+  }}
+
+  /* Stage 4 전용 화면 가로 찢어짐 글리치 오버레이 */
+  #glitch-tear-overlay {{
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9;
+    display: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(255, 255, 255, 0.08) 19px,
+      rgba(255, 0, 60, 0.12) 20px,
+      transparent 21px
+    );
+    mix-blend-mode: screen;
+    animation: glitchSliceJitter 0.22s steps(2, end) infinite;
+  }}
+
+  @keyframes glitchSliceJitter {{
+    0%   {{ transform: translateX(-4px); opacity: 0.35; }}
+    33%  {{ transform: translateX(5px);  opacity: 0.75; }}
+    66%  {{ transform: translateX(-2px); opacity: 0.2; }}
+    100% {{ transform: translateX(3px);  opacity: 0.6; }}
   }}
 
   .horror-vignette {{
@@ -363,7 +517,6 @@ game_html = f"""
     50% {{ opacity: 0.42; transform: scale(0.97); }}
   }}
 
-  /* 게임 시작 효과음이 또렷히 들리도록 보여주는 짧은 로딩 화면 */
   #loading-overlay {{
     display: none;
     position: absolute;
@@ -591,6 +744,8 @@ game_html = f"""
     <div id="game-container">
       <canvas id="gameCanvas" width="552" height="452"></canvas>
       <div class="scanlines"></div>
+      <div class="moving-flicker-band"></div>
+      <div id="glitch-tear-overlay"></div>
       <div class="horror-vignette" id="vignette"></div>
 
       <!-- 한국 위성 지도 전체 배경 레이어 -->
@@ -695,6 +850,7 @@ game_html = f"""
   const crashScreen = document.getElementById('crash-screen');
   const crashTextEl = document.getElementById('crash-text');
   const gameContainer = document.getElementById('game-container');
+  const glitchTearOverlay = document.getElementById('glitch-tear-overlay');
   const realityFullLayer = document.getElementById('reality-full-layer');
   const crackClosedEl = document.getElementById('crack-closed-el');
   const crackHoverEdgeEl = document.getElementById('crack-hover-edge-el');
@@ -913,9 +1069,6 @@ game_html = f"""
 
   // =========================================================
   // 6. 오디오 엔진
-  //    - 게임 시작 경쾌한 팡파르
-  //    - Stage 4: 심장소리 제거 -> 공간 정전기 + 불협화음 진동 + 불규칙 긁힘 압박 사운드
-  //    - Stage 4 종료 시: 정적 후 묵직한 "둑." 차단음
   // =========================================================
   let audioCtx = null;
   let horrorBgmNodes = [];
@@ -947,13 +1100,12 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-// 타이틀에서 엔터 눌렀을 때 경쾌하고 반짝이는 "챠라랑~!" 글리산도 + 벨 화음
+  // 타이틀에서 엔터 눌렀을 때 경쾌하고 반짝이는 "챠라랑~!" 글리산도 + 벨 화음
   function playCheerfulStartSound() {{
     try {{
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
 
-      // 1) "챠라랑" — 35ms 간격으로 빠르게 훑고 올라가는 밝은 글리산도 (C5 -> E5 -> G5 -> B5 -> D6 -> E6 -> G6)
       const sweepNotes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
       sweepNotes.forEach((freq, i) => {{
         const start = now + i * 0.036;
@@ -974,7 +1126,6 @@ game_html = f"""
         osc.stop(start + dur + 0.02);
       }});
 
-      // 2) "~!" — 마지막 최고음에서 맑은 벨 배음(C6 + G6 + C7)이 여운 있게 울림
       const shimmerStart = now + (sweepNotes.length - 1) * 0.036;
       [1046.50, 1567.98, 2093.00].forEach((freq, idx) => {{
         const osc = audioCtx.createOscillator();
@@ -1023,13 +1174,11 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-  // Stage 4 종료 시 전원이 뚝 내려가듯 묵직하게 떨어지는 "둑." 차단음
   function playHeavyThudCutoff() {{
     try {{
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
 
-      // 1) 낮고 묵직하게 꺾이는 저역 임팩트 ("둑.")
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
@@ -1044,19 +1193,16 @@ game_html = f"""
       osc.start(now);
       osc.stop(now + 0.17);
 
-      // 2) 스위치 접점이 맞물리는 짧은 마찰 타격감
       playDryClickPulse(72, 0.48);
     }} catch (e) {{}}
   }}
 
-  // Stage 4 분위기 압살 사운드: 심장박동 없이 숨 막히는 공간 정전기 + 불협화음 진동 + 불규칙 긁힘음
   function startDryHorrorBGM() {{
     stopDryHorrorBGM();
     try {{
       if (!audioCtx) return;
 
-      // 1) 미세하게 떨리는 불협화음 공간 험(Room Drone)
-      const freqs = [55.0, 58.27, 82.41]; // A1, Bb1, E2 (반음 + 감5도 불협화음)
+      const freqs = [55.0, 58.27, 82.41];
       freqs.forEach((f, idx) => {{
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -1084,7 +1230,6 @@ game_html = f"""
         horrorBgmNodes.push({{ osc, lfo, gain }});
       }});
 
-      // 2) 어두운 방 안의 미세한 정전기 & 바람 새는 듯한 필터 노이즈
       const noiseLen = audioCtx.sampleRate * 2;
       const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
       const output = noiseBuf.getChannelData(0);
@@ -1117,7 +1262,6 @@ game_html = f"""
       whiteNoise.start();
       horrorBgmNodes.push({{ osc: whiteNoise, lfo: noiseLfo, gain: noiseGain }});
 
-      // 3) 심장박동 대신 불규칙한 엇박자로 어둠 속에서 긁히거나 틱 거리는 긴장감 펄스
       const scheduleCreepyCreak = () => {{
         if (gameState === 'OFF' || gameState === 'MENU' || gameState === 'LOADING' || currentStage !== 4) return;
         const pitch = 90 + Math.random() * 220;
@@ -1145,7 +1289,7 @@ game_html = f"""
   }}
 
   // =========================================================
-  // 7. 스테이지 난이도 & Stage 4 타자기(두두두두) 누적 연출
+  // 7. 스테이지 난이도 & Stage 4 타자기 누적 연출
   // =========================================================
   const STAGE_CONFIG = {{
     1: {{ grid: 5,  minSteps: 6,  revealMs: 360, timeLimit: 45, hidePlayer: false, extreme: false }},
@@ -1267,13 +1411,13 @@ game_html = f"""
     return bestPath.length > 0 ? bestPath : [{{x:0, y:0}}, {{x:1, y:0}}, {{x:1, y:1}}, {{x:2, y:1}}, {{x:2, y:2}}];
   }}
 
-  // 타이틀에서 엔터 눌렀을 때 로딩 모션을 거쳐 게임 시작 효과음이 단독으로 또렷하게 들리도록 처리
   function startGame() {{
     if (gameState !== 'MENU') return;
     gameState = 'LOADING';
     initAudio();
     playCheerfulStartSound();
 
+    document.body.classList.remove('menu-mode');
     setGlobalTheme(true);
     window.focus();
     document.body.focus();
@@ -1291,7 +1435,6 @@ game_html = f"""
 
     setTimeout(() => {{
       loadingOverlay.style.display = 'none';
-      document.body.classList.remove('menu-mode');
       currentStage = 1;
       setupStage(currentStage);
     }}, 1250);
@@ -1309,7 +1452,11 @@ game_html = f"""
 
     positionRealityTear(stage);
 
+    // 글리치 강도 분기 (Stage 1~3: 미세 글리치 / Stage 4: 극심한 공포 글리치)
+    gameContainer.classList.remove('glitch-mild', 'glitch-extreme');
     if (cfg.extreme) {{
+      gameContainer.classList.add('glitch-extreme');
+      glitchTearOverlay.style.display = 'block';
       hudEl.classList.add('horror-overflow');
       phaseDisplay.classList.add('horror-spill');
       vignette.style.boxShadow = 'inset 0 0 140px 60px #000000';
@@ -1317,6 +1464,8 @@ game_html = f"""
       gameContainer.style.borderColor = '#222222';
       startDryHorrorBGM();
     }} else {{
+      gameContainer.classList.add('glitch-mild');
+      glitchTearOverlay.style.display = 'none';
       hudEl.classList.remove('horror-overflow');
       phaseDisplay.classList.remove('horror-spill');
       vignette.style.opacity = '0';
@@ -1418,6 +1567,8 @@ game_html = f"""
     timerDisplay.style.color = '';
     hudEl.classList.remove('horror-overflow');
     phaseDisplay.classList.remove('horror-spill');
+    gameContainer.classList.remove('glitch-mild', 'glitch-extreme');
+    glitchTearOverlay.style.display = 'none';
 
     if (viaEasterEgg) {{
       playTone(880, 0.1, 'sine', 0.16);
@@ -1537,9 +1688,6 @@ game_html = f"""
     }}, 1100);
   }}
 
-  // =========================================================
-  // 8. Stage 4 종료 시: 묵직한 "둑." 소리 + 타자기 효과 없이 즉시 에러 메시지 출력
-  // =========================================================
   function cutOffGame() {{
     gameState = 'OFF';
     setGlobalTheme(true);
@@ -1548,8 +1696,9 @@ game_html = f"""
     stopHorrorTyping();
     stopDryHorrorBGM();
     hideRealityTear();
+    gameContainer.classList.remove('glitch-mild', 'glitch-extreme');
+    glitchTearOverlay.style.display = 'none';
 
-    // 묵직한 "둑." 소리 재생
     playHeavyThudCutoff();
 
     const errorLines = [
@@ -1567,7 +1716,6 @@ game_html = f"""
       "process terminated."
     ];
 
-    // 타자기 효과 없이 한 번에 즉시 표시
     crashTextEl.textContent = errorLines.join("\\n");
     crashScreen.style.display = "flex";
 
@@ -1597,6 +1745,30 @@ game_html = f"""
 
     ctx.fillStyle = '#000000';
     ctx.fillRect(cx - Math.floor(s / 2), cy - Math.floor(s / 2), s, s);
+  }}
+
+  // Canvas 실시간 수평 글리치 슬라이스 효과 (Stage 1~3 미세, Stage 4 극심)
+  function applyCanvasGlitchPass(isExtreme) {{
+    const triggerChance = isExtreme ? 0.34 : 0.035;
+    if (Math.random() > triggerChance) return;
+
+    const slices = isExtreme ? (3 + Math.floor(Math.random() * 5)) : 1;
+    const maxShift = isExtreme ? 24 : 4;
+
+    for (let i = 0; i < slices; i++) {{
+      const sy = Math.floor(Math.random() * canvas.height);
+      const sh = isExtreme ? (6 + Math.floor(Math.random() * 26)) : (3 + Math.floor(Math.random() * 6));
+      const dx = Math.floor((Math.random() * 2 - 1) * maxShift);
+      try {{
+        ctx.drawImage(canvas, 0, sy, canvas.width, sh, dx, sy, canvas.width, sh);
+      }} catch (e) {{}}
+    }}
+
+    if (isExtreme && Math.random() < 0.45) {{
+      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255, 255, 255, 0.09)' : 'rgba(180, 20, 20, 0.12)';
+      const bandY = Math.floor(Math.random() * canvas.height);
+      ctx.fillRect(0, bandY, canvas.width, 2 + Math.floor(Math.random() * 6));
+    }}
   }}
 
   function render() {{
@@ -1710,6 +1882,9 @@ game_html = f"""
       ctx.stroke();
       drawMapPin(pCx, pCy, cellSize);
     }}
+
+    // 화면 글리치 슬라이스 패스 적용
+    applyCanvasGlitchPass(cfg.extreme);
 
     requestAnimationFrame(render);
   }}
