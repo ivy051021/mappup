@@ -365,30 +365,6 @@ game_html = f"""
   }}
 
   /* Stage 4 Canvas 위 미세한 RGB 가로 색분리 스캔 밴드 (위치 튕김 없음) */
-  #rgb-glitch-overlay {{
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 34;
-    display: none;
-    background: repeating-linear-gradient(
-      180deg,
-      rgba(255, 0, 60, 0.06) 0px,
-      rgba(255, 0, 60, 0.06) 2px,
-      rgba(0, 245, 255, 0.06) 2px,
-      rgba(0, 245, 255, 0.06) 4px,
-      transparent 4px,
-      transparent 16px
-    );
-    mix-blend-mode: screen;
-    animation: rgbColorPulse 0.9s ease-in-out infinite alternate;
-  }}
-
-  @keyframes rgbColorPulse {{
-    0%   {{ opacity: 0.45; }}
-    100% {{ opacity: 0.95; }}
-  }}
 
   .horror-vignette {{
     position: absolute;
@@ -835,7 +811,6 @@ game_html = f"""
 
         <div id="game-container">
           <canvas id="gameCanvas" width="534" height="442"></canvas>
-          <div id="rgb-glitch-overlay"></div>
           <div class="horror-vignette" id="vignette"></div>
 
           <!-- 한국 위성 지도 전체 배경 레이어 -->
@@ -945,7 +920,6 @@ game_html = f"""
   const crashScreen = document.getElementById('crash-screen');
   const crashTextEl = document.getElementById('crash-text');
   const gameContainer = document.getElementById('game-container');
-  const rgbGlitchOverlay = document.getElementById('rgb-glitch-overlay');
   const realityFullLayer = document.getElementById('reality-full-layer');
   const crackClosedEl = document.getElementById('crack-closed-el');
   const crackHoverEdgeEl = document.getElementById('crack-hover-edge-el');
@@ -1547,10 +1521,7 @@ game_html = f"""
     positionRealityTear(stage);
 
     // Stage 4에서만 RGB 글리치 효과 적용 (Stage 1~3은 깔끔하게 유지)
-    gameContainer.classList.remove('rgb-glitch-stage4');
     if (cfg.extreme) {{
-      gameContainer.classList.add('rgb-glitch-stage4');
-      rgbGlitchOverlay.style.display = 'block';
       hudEl.classList.add('horror-overflow');
       phaseDisplay.classList.add('horror-spill');
       vignette.style.boxShadow = 'inset 0 0 140px 60px #000000';
@@ -1558,7 +1529,6 @@ game_html = f"""
       gameContainer.style.borderColor = '#222222';
       startDryHorrorBGM();
     }} else {{
-      rgbGlitchOverlay.style.display = 'none';
       hudEl.classList.remove('horror-overflow');
       phaseDisplay.classList.remove('horror-spill');
       vignette.style.opacity = '0';
@@ -1660,8 +1630,6 @@ game_html = f"""
     timerDisplay.style.color = '';
     hudEl.classList.remove('horror-overflow');
     phaseDisplay.classList.remove('horror-spill');
-    gameContainer.classList.remove('rgb-glitch-stage4');
-    rgbGlitchOverlay.style.display = 'none';
 
     if (viaEasterEgg) {{
       playTone(880, 0.1, 'sine', 0.16);
@@ -1841,41 +1809,6 @@ game_html = f"""
   }}
 
   // Stage 4 전용 순수 RGB 색수차 패스 (좌표를 툭툭 튕기지 않고 R/C 잔상만 겹침)
-  function applyStage4RgbGlitchPass(isExtreme) {{
-    if (!isExtreme) return;
-
-    const offset = 2.5 + Math.sin(performance.now() * 0.015) * 1.8;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-
-    // Red 채널 잔상
-    ctx.fillStyle = 'rgba(255, 0, 55, 0.22)';
-    if (gameState === 'REVEAL' && revealedCount > 0) {{
-      const cfg = STAGE_CONFIG[4];
-      const cellW = canvas.width / cfg.grid;
-      const cellH = canvas.height / cfg.grid;
-      ctx.strokeStyle = 'rgba(255, 0, 55, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i < revealedCount; i++) {{
-        const px = path[i].x * cellW + cellW / 2 + offset;
-        const py = path[i].y * cellH + cellH / 2;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }}
-      ctx.stroke();
-
-      // Cyan 채널 잔상
-      ctx.strokeStyle = 'rgba(0, 245, 255, 0.55)';
-      ctx.beginPath();
-      for (let i = 0; i < revealedCount; i++) {{
-        const px = path[i].x * cellW + cellW / 2 - offset;
-        const py = path[i].y * cellH + cellH / 2;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }}
-      ctx.stroke();
-    }}
 
     ctx.restore();
   }}
@@ -1991,8 +1924,6 @@ game_html = f"""
       ctx.stroke();
       drawMapPin(pCx, pCy, cellSize);
     }}
-
-    applyStage4RgbGlitchPass(cfg.extreme);
 
     requestAnimationFrame(render);
   }}
