@@ -1,12 +1,34 @@
 import streamlit as st
 import streamlit.components.v1 as components
+import base64
+import os
 
 st.set_page_config(
-    page_title="Map-Pup's Quest // 8-BIT",
-    page_icon="📍",
+    page_title="Map-Pup's Quest!",
+    page_icon="🐾",
     layout="centered",
     initial_sidebar_state="collapsed"
 )
+
+# 로컬에 이미지 파일이 있으면 Base64로 인코딩하여 HTML에 직접 삽입
+def get_base64_image(file_paths):
+    for path in file_paths:
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                return base64.b64encode(f.read()).decode()
+    return ""
+
+logo_b64 = get_base64_image([
+    "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg",
+    "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.png",
+    "logo.png"
+])
+
+btn_b64 = get_base64_image([
+    "Gemini_Generated_Image_jjb5w2jjb5w2jjb5-Photoroom.jpg",
+    "Gemini_Generated_Image_jjb5w2jjb5w2jjb5-Photoroom.png",
+    "buttons.png"
+])
 
 st.markdown("""
     <style>
@@ -20,7 +42,7 @@ st.markdown("""
         .block-container {
             padding-top: 1rem !important;
             padding-bottom: 0rem !important;
-            max-width: 600px !important;
+            max-width: 680px !important;
         }
         iframe {
             border: none !important;
@@ -29,21 +51,21 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-game_html = """
+game_html = f"""
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap');
 
-  *, *::before, *::after {
+  *, *::before, *::after {{
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
-  }
+  }}
 
-  html, body {
+  html, body {{
     margin: 0;
     padding: 0;
     width: 100%;
@@ -56,17 +78,17 @@ game_html = """
     align-items: center;
     justify-content: flex-start;
     overflow: hidden;
-  }
+  }}
 
-  #wrapper {
-    width: 480px;
+  #wrapper {{
+    width: 560px;
     max-width: 96vw;
     display: flex;
     flex-direction: column;
     align-items: center;
-  }
+  }}
 
-  #hud {
+  #hud {{
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -76,25 +98,26 @@ game_html = """
     letter-spacing: 1px;
     border-bottom: 3px solid #ffffff;
     margin-bottom: 12px;
-  }
+    transition: opacity 0.3s;
+  }}
 
-  #game-container {
+  #game-container {{
     position: relative;
-    width: 480px;
-    height: 480px;
+    width: 560px;
+    height: 440px;
     border: 4px solid #ffffff;
     background-color: #000000;
     overflow: hidden;
-  }
+  }}
 
-  canvas {
+  canvas {{
     display: block;
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
-  }
+  }}
 
-  .scanlines {
+  .scanlines {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     background: linear-gradient(
@@ -104,102 +127,250 @@ game_html = """
     background-size: 100% 4px;
     pointer-events: none;
     z-index: 5;
-  }
+  }}
 
-  .horror-vignette {
+  .horror-vignette {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    box-shadow: inset 0 0 135px 58px #000000;
+    box-shadow: inset 0 0 135px 55px #000000;
     pointer-events: none;
     z-index: 6;
     opacity: 0;
     transition: opacity 0.6s ease;
-  }
+  }}
 
-  #overlay {
+  /* =========================================================
+     1. 발랄한 플래시 게임풍 타이틀 화면 (화면 1 레퍼런스)
+     ========================================================= */
+  #title-screen {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.95);
+    background: linear-gradient(180deg, #fff5b8 0%, #ffd6e0 48%, #ff8fab 100%);
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 26px;
+    z-index: 30;
+    overflow: hidden;
+  }}
+
+  /* 반짝이는 광택 스파클 애니메이션 */
+  .sparkle {{
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: radial-gradient(circle, #ffffff 10%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+    animation: twinkle 1.8s infinite ease-in-out;
+  }}
+  .sparkle::before, .sparkle::after {{
+    content: '';
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+  }}
+  .sparkle::before {{ top: 8px; left: 0; width: 18px; height: 2px; }}
+  .sparkle::after {{ top: 0; left: 8px; width: 2px; height: 18px; }}
+
+  @keyframes twinkle {{
+    0%, 100% {{ transform: scale(0.4) rotate(0deg); opacity: 0.3; }}
+    50% {{ transform: scale(1.25) rotate(45deg); opacity: 1; }}
+  }}
+
+  @keyframes floatLogo {{
+    0%, 100% {{ transform: translateY(0px) rotate(-1.5deg); }}
+    50% {{ transform: translateY(-6px) rotate(1.5deg); }}
+  }}
+
+  .logo-area {{
+    align-self: flex-start;
+    margin-top: 4px;
+    animation: floatLogo 2.6s infinite ease-in-out;
+    filter: drop-shadow(0 6px 10px rgba(180, 60, 100, 0.25));
+  }}
+
+  .logo-img {{
+    width: 310px;
+    height: auto;
+    mix-blend-mode: screen; /* 검은 배경 PNG/JPG 자연스럽게 투명화 */
+    border-radius: 16px;
+  }}
+
+  /* 이미지가 없을 때를 위한 플래시 게임풍 벡터 로고 */
+  .flash-vector-logo {{
+    font-family: 'Fredoka One', cursive, sans-serif;
+    text-align: left;
+    line-height: 0.95;
+  }}
+  .flash-vector-logo .top-line {{
+    font-size: 46px;
+    background: linear-gradient(180deg, #fff380 0%, #ff7eb3 65%, #ff4d88 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 2.5px #2b2d6e;
+    filter: drop-shadow(0 4px 0 #2b2d6e);
+  }}
+  .flash-vector-logo .sub-line {{
+    font-size: 42px;
+    margin-left: 72px;
+    background: linear-gradient(180deg, #80f5ff 0%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 2.5px #2b2d6e;
+    filter: drop-shadow(0 4px 0 #2b2d6e);
+  }}
+
+  .menu-buttons {{
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 6px;
+  }}
+
+  .flash-btn {{
+    position: relative;
+    width: 195px;
+    height: 54px;
+    border-radius: 28px;
+    border: 3.5px solid #2b2d6e;
+    font-family: 'Fredoka One', cursive, sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 5px 0 #2b2d6e, inset 0 4px 6px rgba(255,255,255,0.85);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }}
+
+  .flash-btn:hover {{
+    transform: scale(1.05);
+  }}
+  .flash-btn:active {{
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #2b2d6e;
+  }}
+
+  /* 광택 스윕 효과 */
+  .flash-btn::after {{
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.55);
+    transform: rotate(25deg);
+    animation: sheen 3.2s infinite;
+  }}
+
+  @keyframes sheen {{
+    0%, 70% {{ left: -60%; }}
+    100% {{ left: 140%; }}
+  }}
+
+  .btn-start-style {{
+    background: linear-gradient(180deg, #fff58c 0%, #ff9ebb 52%, #ff5c93 100%);
+    color: #fff68f;
+    text-shadow: -2px -2px 0 #2b2d6e, 2px -2px 0 #2b2d6e, -2px 2px 0 #2b2d6e, 2px 2px 0 #2b2d6e;
+  }}
+
+  .btn-quit-style {{
+    background: linear-gradient(180deg, #99f6ff 0%, #38bdf8 55%, #2563eb 100%);
+    color: #ff85b3;
+    text-shadow: -2px -2px 0 #2b2d6e, 2px -2px 0 #2b2d6e, -2px 2px 0 #2b2d6e, 2px 2px 0 #2b2d6e;
+  }}
+
+  /* =========================================================
+     2. 찢어진 종이 균열 이스터에그 (현실 도시 풍경 틈새)
+     ========================================================= */
+  #reality-tear {{
+    position: absolute;
+    width: 58px;
+    height: 36px;
+    cursor: pointer;
+    z-index: 15;
+    opacity: 0.16; /* 평소엔 어둡고 거의 안 보임 */
+    transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+    /* 찢어진 종이 실루엣 클립패스 */
+    clip-path: polygon(
+      4% 42%, 18% 28%, 35% 36%, 52% 20%, 71% 31%, 88% 18%, 98% 35%,
+      92% 58%, 76% 68%, 58% 82%, 39% 69%, 21% 80%, 6% 64%
+    );
+    background-color: #181818;
+    box-shadow: inset 0 0 6px #ffffff;
+  }}
+
+  /* 마우스를 갖다 대면 종이 틈이 벌어지며 현실적인 도시 풍경이 드러남 */
+  #reality-tear:hover {{
+    opacity: 1;
+    transform: scale(1.65) rotate(-3deg);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+    /* 현실적인 노을/도시 스카이라인 CSS 그래픽 + 찢어진 하얀 종이 단면 테두리 */
+    background:
+      /* 빌딩 실루엣들 */
+      linear-gradient(0deg, #1a2238 0%, #1a2238 100%) 12% 100% / 14% 48% no-repeat,
+      linear-gradient(0deg, #283350 0%, #283350 100%) 28% 100% / 18% 65% no-repeat,
+      linear-gradient(0deg, #141b2d 0%, #141b2d 100%) 48% 100% / 15% 55% no-repeat,
+      linear-gradient(0deg, #232d47 0%, #232d47 100%) 66% 100% / 20% 70% no-repeat,
+      linear-gradient(0deg, #192136 0%, #192136 100%) 88% 100% / 14% 45% no-repeat,
+      /* 현실 하늘 그라데이션 */
+      linear-gradient(180deg, #3b82f6 0%, #93c5fd 52%, #fde68a 85%, #fca5a5 100%);
+    border: 2px solid #ffffff;
+  }}
+
+  /* =========================================================
+     3. 스테이지 클리어 배너 & 화이트아웃 엔딩 전환
+     ========================================================= */
+  #clear-banner {{
+    display: none;
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 25;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    z-index: 20;
-    padding: 16px;
-  }
+    padding: 20px;
+  }}
 
-  .pup-logo {
+  #clear-banner h2 {{
+    font-size: 16px;
+    color: #ffffff;
     margin-bottom: 14px;
-  }
+    line-height: 1.6;
+  }}
 
-  h1 {
-    font-size: 20px;
-    margin: 0 0 16px 0;
-    line-height: 1.5;
-    letter-spacing: 1px;
-  }
-
-  p {
-    font-size: 10px;
-    line-height: 1.85;
-    color: #cccccc;
-    margin: 0 0 22px 0;
-  }
-
-  #start-btn {
-    background: #000000;
-    color: #ffffff;
-    border: 3px solid #ffffff;
-    padding: 13px 20px;
-    font-family: 'Press Start 2P', 'Courier New', monospace;
+  #clear-banner p {{
     font-size: 11px;
-    cursor: pointer;
-    z-index: 30;
-  }
+    color: #cccccc;
+    letter-spacing: 1px;
+  }}
 
-  #start-btn:hover, #start-btn:active {
+  /* 엔딩 시 화면이 하얗게 변하면서 타이틀로 복귀하는 오버레이 */
+  #whiteout-ending {{
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
     background: #ffffff;
-    color: #000000;
-  }
-
-  #status-bar {
-    width: 100%;
-    margin-top: 10px;
-    font-size: 10px;
-    color: #aaaaaa;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .dpad {
-    margin-top: 10px;
-    display: grid;
-    grid-template-columns: repeat(3, 44px);
-    grid-template-rows: repeat(2, 44px);
-    gap: 6px;
-  }
-  .dpad button {
-    background: #000000;
-    color: #ffffff;
-    border: 2px solid #ffffff;
-    font-size: 13px;
-    cursor: pointer;
-    display: flex;
+    color: #111111;
+    z-index: 9998;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-  }
-  .dpad button:active {
-    background: #ffffff;
-    color: #000000;
-  }
-  .dpad .up { grid-column: 2; grid-row: 1; }
-  .dpad .left { grid-column: 1; grid-row: 2; }
-  .dpad .down { grid-column: 2; grid-row: 2; }
-  .dpad .right { grid-column: 3; grid-row: 2; }
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1.1s ease-in-out;
+  }}
 
   /* 건조한 시스템 오류 종료 화면 */
-  #crash-screen {
+  #crash-screen {{
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
@@ -211,15 +382,50 @@ game_html = """
     justify-content: center;
     text-align: left;
     padding: 32px;
-  }
+  }}
 
-  #crash-text {
+  #crash-text {{
     font-family: 'Courier New', monospace;
     font-size: 13px;
     line-height: 1.9;
     color: #999999;
     max-width: 460px;
-  }
+  }}
+
+  #status-bar {{
+    width: 100%;
+    margin-top: 10px;
+    font-size: 10px;
+    color: #aaaaaa;
+    display: flex;
+    justify-content: space-between;
+  }}
+
+  .dpad {{
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+    gap: 6px;
+  }}
+  .dpad button {{
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .dpad button:active {{
+    background: #ffffff;
+    color: #000000;
+  }}
+  .dpad .up {{ grid-column: 2; grid-row: 1; }}
+  .dpad .left {{ grid-column: 1; grid-row: 2; }}
+  .dpad .down {{ grid-column: 2; grid-row: 2; }}
+  .dpad .right {{ grid-column: 3; grid-row: 2; }}
 </style>
 </head>
 <body tabindex="0">
@@ -232,34 +438,43 @@ game_html = """
     </div>
 
     <div id="game-container">
-      <canvas id="gameCanvas" width="472" height="472"></canvas>
+      <canvas id="gameCanvas" width="552" height="432"></canvas>
       <div class="scanlines"></div>
       <div class="horror-vignette" id="vignette"></div>
 
-      <div id="overlay">
-        <!-- Map-Pup's Quest 강아지 로고 -->
-        <svg class="pup-logo" width="60" height="52" viewBox="0 0 16 14" shape-rendering="crispEdges">
-          <rect x="2" y="1" width="3" height="4" fill="#ffffff"/>
-          <rect x="11" y="1" width="3" height="4" fill="#ffffff"/>
-          <rect x="4" y="2" width="8" height="9" fill="#ffffff"/>
-          <rect x="3" y="4" width="10" height="6" fill="#ffffff"/>
-          <rect x="5" y="5" width="2" height="2" fill="#000000"/>
-          <rect x="9" y="5" width="2" height="2" fill="#000000"/>
-          <rect x="7" y="7" width="2" height="1" fill="#000000"/>
-          <rect x="6" y="9" width="1" height="1" fill="#000000"/>
-          <rect x="9" y="9" width="1" height="1" fill="#000000"/>
-          <rect x="7" y="10" width="2" height="1" fill="#000000"/>
-        </svg>
+      <!-- 숨겨진 종이 균열 이스터에그 (클릭 시 즉시 스테이지 통과) -->
+      <div id="reality-tear" title=""></div>
 
-        <h1 id="overlay-title">MAP-PUP'S<br>QUEST</h1>
-        <p id="overlay-desc">
-          울려 퍼지는 8-BIT 신호와<br>
-          하얀 선의 경로를 기억하세요.<br><br>
-          STAGE 1~3은 길 찾기 연습입니다.<br>
-          STAGE 4는 매우 어둡고 가혹합니다.<br><br>
-          [조작: 방향키 / WASD / 하단 버튼]
-        </p>
-        <button type="button" id="start-btn">START QUEST</button>
+      <!-- 스테이지 통과 축하 배너 -->
+      <div id="clear-banner">
+        <h2 id="clear-title">STAGE CLEAR!<br>CONGRATULATIONS!</h2>
+        <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
+      </div>
+
+      <!-- 발랄한 플래시 게임풍 타이틀 화면 -->
+      <div id="title-screen">
+        <!-- 반짝이 광택 파티클들 -->
+        <div class="sparkle" style="top: 14%; left: 58%; animation-delay: 0s;"></div>
+        <div class="sparkle" style="top: 26%; left: 82%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="top: 62%; left: 18%; animation-delay: 0.9s;"></div>
+        <div class="sparkle" style="top: 75%; left: 42%; animation-delay: 1.3s;"></div>
+        <div class="sparkle" style="top: 44%; left: 48%; animation-delay: 0.3s;"></div>
+
+        <div class="logo-area">
+          <div class="flash-vector-logo">
+            <div class="top-line">♪Map-Pup's</div>
+            <div class="sub-line">♥Quest!</div>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button type="button" class="flash-btn btn-start-style" id="start-btn">
+            <span>★</span> START
+          </button>
+          <button type="button" class="flash-btn btn-quit-style" id="quit-btn">
+            QUIT <span>♥</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -276,7 +491,18 @@ game_html = """
     </div>
   </div>
 
-  <!-- 건조하고 무서운 시스템 오류 화면 -->
+  <!-- 엔딩 화이트아웃 화면 -->
+  <div id="whiteout-ending">
+    <h1 style="font-family:'Fredoka One', sans-serif; font-size:32px; color:#ff5c93; margin-bottom:14px;">
+      ★ CONGRATULATIONS! ★
+    </h1>
+    <p style="font-family:'Press Start 2P', monospace; font-size:11px; color:#333333; line-height:2;">
+      YOU FOUND THE EXIT BEYOND THE DARK.<br>
+      RETURNING TO TITLE...
+    </p>
+  </div>
+
+  <!-- Stage 4 시간 초과 시 건조한 오류 종료 화면 -->
   <div id="crash-screen">
     <div id="crash-text">
       ERR_0x00000000 : LOCATION_NOT_FOUND<br><br>
@@ -289,13 +515,12 @@ game_html = """
   </div>
 
 <script>
-(function() {
+(function() {{
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlay-title');
-  const overlayDesc = document.getElementById('overlay-desc');
+  const titleScreen = document.getElementById('title-screen');
   const startBtn = document.getElementById('start-btn');
+  const quitBtn = document.getElementById('quit-btn');
   const stageDisplay = document.getElementById('stage-display');
   const phaseDisplay = document.getElementById('phase-display');
   const timerDisplay = document.getElementById('timer-display');
@@ -303,22 +528,34 @@ game_html = """
   const vignette = document.getElementById('vignette');
   const crashScreen = document.getElementById('crash-screen');
   const gameContainer = document.getElementById('game-container');
+  const realityTear = document.getElementById('reality-tear');
+  const clearBanner = document.getElementById('clear-banner');
+  const clearTitle = document.getElementById('clear-title');
+  const clearSub = document.getElementById('clear-sub');
+  const whiteoutEnding = document.getElementById('whiteout-ending');
+
+  // 첨부된 로고 이미지가 존재할 경우 로고 영역 교체
+  const logoB64 = "{logo_b64}";
+  if (logoB64) {{
+    const logoArea = document.querySelector('.logo-area');
+    logoArea.innerHTML = `<img src="data:image/jpeg;base64,${{logoB64}}" class="logo-img" alt="Map-Pup's Quest">`;
+  }}
 
   let audioCtx = null;
   let horrorBgmNodes = [];
 
-  function initAudio() {
-    try {
+  function initAudio() {{
+    try {{
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
+      if (AudioContextClass) {{
         if (!audioCtx) audioCtx = new AudioContextClass();
         if (audioCtx.state === 'suspended') audioCtx.resume();
-      }
-    } catch (e) {}
-  }
+      }}
+    }} catch (e) {{}}
+  }}
 
-  function playTone(freq, duration, type = 'square', vol = 0.12) {
-    try {
+  function playTone(freq, duration, type = 'square', vol = 0.12) {{
+    try {{
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -330,23 +567,20 @@ game_html = """
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
-    } catch (e) {}
-  }
+    }} catch (e) {{}}
+  }}
 
-  // Stage 4 전용 건조하고 불협화음적인 공포 앰비언트 BGM
-  function startDryHorrorBGM() {
+  function startDryHorrorBGM() {{
     stopDryHorrorBGM();
-    try {
+    try {{
       if (!audioCtx) return;
-      // 불길한 단2도/증4도(Tritone) 저주파 드론 + 불규칙한 맥놀이
-      const freqs = [46.25, 49.00, 65.41]; // F#1, G1, C2 (건조한 불협화음)
-      freqs.forEach((f, idx) => {
+      const freqs = [46.25, 49.00, 65.41];
+      freqs.forEach((f, idx) => {{
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = idx === 0 ? 'sawtooth' : 'sine';
         osc.frequency.setValueAtTime(f, audioCtx.currentTime);
 
-        // 미세하게 음정이 흔들리는 LFO 효과
         const lfo = audioCtx.createOscillator();
         const lfoGain = audioCtx.createGain();
         lfo.frequency.setValueAtTime(0.15 + idx * 0.07, audioCtx.currentTime);
@@ -360,35 +594,43 @@ game_html = """
         gain.connect(audioCtx.destination);
         osc.start();
 
-        horrorBgmNodes.push({ osc, lfo, gain });
-      });
-    } catch (e) {}
-  }
+        horrorBgmNodes.push({{ osc, lfo, gain }});
+      }});
+    }} catch (e) {{}}
+  }}
 
-  function stopDryHorrorBGM() {
-    horrorBgmNodes.forEach(node => {
-      try {
+  function stopDryHorrorBGM() {{
+    horrorBgmNodes.forEach(node => {{
+      try {{
         node.osc.stop();
         node.lfo.stop();
         node.osc.disconnect();
-      } catch (e) {}
-    });
+      }} catch (e) {{}}
+    }});
     horrorBgmNodes = [];
-  }
+  }}
 
-  const STAGE_CONFIG = {
-    1: { grid: 5,  minSteps: 6,  revealMs: 360, timeLimit: 45, hidePlayer: false, extreme: false },
-    2: { grid: 6,  minSteps: 9,  revealMs: 300, timeLimit: 45, hidePlayer: false, extreme: false },
-    3: { grid: 7,  minSteps: 12, revealMs: 250, timeLimit: 40, hidePlayer: false, extreme: false },
-    4: { grid: 15, minSteps: 42, revealMs: 75,  timeLimit: 18, hidePlayer: true,  extreme: true  }
-  };
+  const STAGE_CONFIG = {{
+    1: {{ grid: 5,  minSteps: 6,  revealMs: 360, timeLimit: 45, hidePlayer: false, extreme: false }},
+    2: {{ grid: 6,  minSteps: 9,  revealMs: 300, timeLimit: 45, hidePlayer: false, extreme: false }},
+    3: {{ grid: 7,  minSteps: 12, revealMs: 250, timeLimit: 40, hidePlayer: false, extreme: false }},
+    4: {{ grid: 15, minSteps: 42, revealMs: 75,  timeLimit: 18, hidePlayer: true,  extreme: true  }}
+  }};
+
+  // 스테이지별 균열(이스터에그) 숨김 위치 (구석진 곳)
+  const TEAR_POSITIONS = {{
+    1: {{ top: '14px', right: '16px', left: 'auto', bottom: 'auto' }},
+    2: {{ bottom: '16px', left: '18px', top: 'auto', right: 'auto' }},
+    3: {{ top: '18px', left: '16px', right: 'auto', bottom: 'auto' }},
+    4: {{ bottom: '18px', right: '18px', top: 'auto', left: 'auto' }}
+  }};
 
   let currentStage = 1;
   let gameState = 'MENU';
   let path = [];
   let fakePaths = [];
   let revealedCount = 0;
-  let playerPos = { x: 0, y: 0 };
+  let playerPos = {{ x: 0, y: 0 }};
   let playerStepIndex = 0;
   let timeLeft = 0;
   let timerInterval = null;
@@ -396,71 +638,91 @@ game_html = """
   let bumpFlashTimer = 0;
   let wrongWayTimeout = null;
 
-  function generateRandomPath(gridSize, targetLength) {
-    for (let attempt = 0; attempt < 600; attempt++) {
+  function generateRandomPath(gridSize, targetLength) {{
+    for (let attempt = 0; attempt < 600; attempt++) {{
       let startX = Math.floor(Math.random() * gridSize);
       let startY = Math.floor(Math.random() * gridSize);
       let visited = new Set([startX + ',' + startY]);
-      let currentPath = [{ x: startX, y: startY }];
+      let currentPath = [{{ x: startX, y: startY }}];
 
-      while (currentPath.length < targetLength) {
+      while (currentPath.length < targetLength) {{
         let curr = currentPath[currentPath.length - 1];
         let dirs = [
-          { dx: 0, dy: -1 }, { dx: 0, dy: 1 },
-          { dx: -1, dy: 0 }, { dx: 1, dy: 0 }
+          {{ dx: 0, dy: -1 }}, {{ dx: 0, dy: 1 }},
+          {{ dx: -1, dy: 0 }}, {{ dx: 1, dy: 0 }}
         ].sort(() => Math.random() - 0.5);
 
         let moved = false;
-        for (let d of dirs) {
+        for (let d of dirs) {{
           let nx = curr.x + d.dx;
           let ny = curr.y + d.dy;
-          if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize && !visited.has(nx + ',' + ny)) {
+          if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize && !visited.has(nx + ',' + ny)) {{
             visited.add(nx + ',' + ny);
-            currentPath.push({ x: nx, y: ny });
+            currentPath.push({{ x: nx, y: ny }});
             moved = true;
             break;
-          }
-        }
+          }}
+        }}
         if (!moved) break;
-      }
+      }}
 
-      if (currentPath.length >= targetLength) {
+      if (currentPath.length >= targetLength) {{
         return currentPath;
-      }
-    }
-    return [{x:0, y:0}, {x:1, y:0}, {x:1, y:1}, {x:2, y:1}, {x:2, y:2}];
-  }
+      }}
+    }}
+    return [{{x:0, y:0}}, {{x:1, y:0}}, {{x:1, y:1}}, {{x:2, y:1}}, {{x:2, y:2}}];
+  }}
 
-  function startGame() {
+  function startGame() {{
     initAudio();
+    // 발랄한 시작 효과음
+    playTone(523.25, 0.08, 'triangle', 0.15);
+    setTimeout(() => playTone(659.25, 0.08, 'triangle', 0.15), 70);
+    setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.15), 140);
+
     window.focus();
     document.body.focus();
     currentStage = 1;
-    overlay.style.display = 'none';
+    titleScreen.style.display = 'none';
+    clearBanner.style.display = 'none';
     setupStage(currentStage);
-  }
+  }}
 
-  function setupStage(stage) {
+  function positionRealityTear(stage) {{
+    const pos = TEAR_POSITIONS[stage] || TEAR_POSITIONS[1];
+    realityTear.style.top = pos.top;
+    realityTear.style.bottom = pos.bottom;
+    realityTear.style.left = pos.left;
+    realityTear.style.right = pos.right;
+    // Stage 4에서는 균열이 더 어둡게 숨겨짐
+    realityTear.style.opacity = stage === 4 ? '0.12' : '0.18';
+  }}
+
+  function setupStage(stage) {{
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     clearTimeout(wrongWayTimeout);
+    clearBanner.style.display = 'none';
 
     const cfg = STAGE_CONFIG[stage];
     stageDisplay.innerText = 'STAGE ' + stage + '/4';
     stageDisplay.style.color = cfg.extreme ? '#666666' : '#ffffff';
 
-    if (cfg.extreme) {
+    positionRealityTear(stage);
+    realityTear.style.display = 'block';
+
+    if (cfg.extreme) {{
       vignette.style.opacity = '1';
       gameContainer.style.borderColor = '#333333';
       startDryHorrorBGM();
-    } else {
+    }} else {{
       vignette.style.opacity = '0';
       gameContainer.style.borderColor = '#ffffff';
       stopDryHorrorBGM();
-    }
+    }}
 
     path = generateRandomPath(cfg.grid, cfg.minSteps);
-    playerPos = { x: path[0].x, y: path[0].y };
+    playerPos = {{ x: path[0].x, y: path[0].y }};
     playerStepIndex = 0;
     revealedCount = 0;
     gameState = 'REVEAL';
@@ -470,337 +732,398 @@ game_html = """
     timerDisplay.innerText = 'TIME: ' + cfg.timeLimit + 's';
 
     fakePaths = [];
-    if (cfg.extreme) {
-      for (let i = 0; i < 8; i++) {
+    if (cfg.extreme) {{
+      for (let i = 0; i < 8; i++) {{
         let branchFrom = path[Math.floor(Math.random() * (path.length - 2)) + 1];
         let fx = Math.min(cfg.grid - 1, Math.max(0, branchFrom.x + (Math.random() > 0.5 ? 2 : -2)));
         let fy = Math.min(cfg.grid - 1, Math.max(0, branchFrom.y + (Math.random() > 0.5 ? 2 : -2)));
-        fakePaths.push([branchFrom, { x: fx, y: fy }]);
-      }
-    }
+        fakePaths.push([branchFrom, {{ x: fx, y: fy }}]);
+      }}
+    }}
 
-    revealInterval = setInterval(() => {
+    revealInterval = setInterval(() => {{
       revealedCount++;
-      if (!cfg.extreme) {
+      if (!cfg.extreme) {{
         const stepFreq = 440 + (revealedCount * 28);
         playTone(stepFreq, 0.12, 'square', 0.14);
-      } else {
+      }} else {{
         playTone(115, 0.04, 'triangle', 0.06);
-      }
+      }}
 
-      if (revealedCount >= path.length) {
+      if (revealedCount >= path.length) {{
         clearInterval(revealInterval);
-        setTimeout(() => {
+        setTimeout(() => {{
           startPlayPhase(stage);
-        }, cfg.extreme ? 150 : 750);
-      }
-    }, cfg.revealMs);
-  }
+        }}, cfg.extreme ? 150 : 750);
+      }}
+    }}, cfg.revealMs);
+  }}
 
-  function startPlayPhase(stage) {
+  function startPlayPhase(stage) {{
     const cfg = STAGE_CONFIG[stage];
     gameState = 'PLAY';
     phaseDisplay.innerText = cfg.extreme ? 'where is the way?' : 'GO!';
     phaseDisplay.style.color = cfg.extreme ? '#777777' : '#ffffff';
     timeLeft = cfg.timeLimit;
 
-    if (!cfg.extreme) {
+    if (!cfg.extreme) {{
       playTone(260, 0.22, 'triangle', 0.14);
-    }
+    }}
 
-    timerInterval = setInterval(() => {
+    timerInterval = setInterval(() => {{
       timeLeft--;
       timerDisplay.innerText = 'TIME: ' + timeLeft + 's';
 
-      if (timeLeft <= 0) {
+      if (timeLeft <= 0) {{
         clearInterval(timerInterval);
-        if (stage === 4) {
+        if (stage === 4) {{
           cutOffGame();
-        } else {
+        }} else {{
           handleFail('TIME OVER!');
-        }
-      }
-    }, 1000);
-  }
+        }}
+      }}
+    }}, 1000);
+  }}
 
-  function handleMove(dx, dy) {
+  // 스테이지 클리어 공통 처리 (정상 클리어 + 균열 이스터에그 클리어)
+  function completeCurrentStage(viaEasterEgg = false) {{
+    if (gameState === 'TRANSITION' || gameState === 'OFF' || gameState === 'MENU') return;
+
+    clearInterval(timerInterval);
+    clearInterval(revealInterval);
+    stopDryHorrorBGM();
+    realityTear.style.display = 'none';
+
+    if (viaEasterEgg) {{
+      // 종이 찢어지는 듯한 맑은 차임벨 사운드
+      playTone(880, 0.1, 'sine', 0.16);
+      setTimeout(() => playTone(1174.66, 0.18, 'sine', 0.16), 80);
+    }} else {{
+      playClearFanfare();
+    }}
+
+    gameState = 'TRANSITION';
+
+    if (currentStage < 4) {{
+      clearTitle.innerHTML = `STAGE ${{currentStage}} CLEAR!<br>CONGRATULATIONS!`;
+      clearSub.innerHTML = `&gt;&gt; NEXT STAGE`;
+      clearBanner.style.display = 'flex';
+
+      setTimeout(() => {{
+        clearBanner.style.display = 'none';
+        currentStage++;
+        setupStage(currentStage);
+      }}, 1500);
+    }} else {{
+      // Stage 4 통과 -> 하얀색 화면(Whiteout) 전환 후 타이틀 화면 복귀
+      clearTitle.innerHTML = `ALL STAGES CLEAR!<br>CONGRATULATIONS!`;
+      clearSub.innerHTML = `&gt;&gt; ENDING`;
+      clearBanner.style.display = 'flex';
+
+      setTimeout(() => {{
+        triggerWhiteoutEnding();
+      }}, 1200);
+    }}
+  }}
+
+  function triggerWhiteoutEnding() {{
+    whiteoutEnding.style.display = 'flex';
+    // 브라우저 리플로우 유도 후 부드럽게 하얀 화면으로 페이드인
+    void whiteoutEnding.offsetWidth;
+    whiteoutEnding.style.opacity = '1';
+
+    setTimeout(() => {{
+      // 게임 상태를 완전히 초기화하고 발랄한 타이틀 화면으로 복귀
+      clearBanner.style.display = 'none';
+      vignette.style.opacity = '0';
+      gameContainer.style.borderColor = '#ffffff';
+      stageDisplay.innerText = 'STAGE 1/4';
+      stageDisplay.style.color = '#ffffff';
+      phaseDisplay.innerText = 'READY';
+      phaseDisplay.style.color = '#ffffff';
+      timerDisplay.innerText = 'TIME: --';
+      hintText.innerText = 'STEP: 0 / 0';
+      currentStage = 1;
+      gameState = 'MENU';
+      titleScreen.style.display = 'flex';
+
+      // 하얀 화면이 서서히 걷히며 타이틀 등장
+      whiteoutEnding.style.opacity = '0';
+      setTimeout(() => {{
+        whiteoutEnding.style.display = 'none';
+      }}, 1100);
+    }}, 2200);
+  }}
+
+  function handleMove(dx, dy) {{
     if (gameState !== 'PLAY') return;
 
     const cfg = STAGE_CONFIG[currentStage];
     const nextX = playerPos.x + dx;
     const nextY = playerPos.y + dy;
 
-    if (nextX < 0 || nextX >= cfg.grid || nextY < 0 || nextY >= cfg.grid) {
+    if (nextX < 0 || nextX >= cfg.grid || nextY < 0 || nextY >= cfg.grid) {{
       triggerPenalty();
       return;
-    }
+    }}
 
     const expectedNode = path[playerStepIndex + 1];
 
-    if (expectedNode && nextX === expectedNode.x && nextY === expectedNode.y) {
-      playerPos = { x: nextX, y: nextY };
+    if (expectedNode && nextX === expectedNode.x && nextY === expectedNode.y) {{
+      playerPos = {{ x: nextX, y: nextY }};
       playerStepIndex++;
 
-      if (!cfg.extreme) {
+      if (!cfg.extreme) {{
         hintText.innerText = 'STEP: ' + playerStepIndex + ' / ' + (path.length - 1);
         playTone(520 + playerStepIndex * 22, 0.08, 'square', 0.1);
-      } else {
-        // Stage 4에서 올바른 길을 걸을 때는 where is the way? 유지
+      }} else {{
         phaseDisplay.innerText = 'where is the way?';
         phaseDisplay.style.color = '#777777';
-      }
+      }}
 
-      if (playerStepIndex === path.length - 1) {
-        clearInterval(timerInterval);
-        stopDryHorrorBGM();
-        playClearFanfare();
-
-        if (currentStage < 4) {
-          gameState = 'TRANSITION';
-          phaseDisplay.innerText = 'CLEAR!';
-          setTimeout(() => {
-            currentStage++;
-            setupStage(currentStage);
-          }, 1100);
-        } else {
-          gameState = 'MENU';
-          vignette.style.opacity = '0';
-          overlayTitle.innerHTML = 'QUEST<br>COMPLETE';
-          overlayDesc.innerHTML = '어둠 속 42칸의 길을 모두 찾아냈습니다.';
-          startBtn.innerText = 'PLAY AGAIN';
-          overlay.style.display = 'flex';
-        }
-      }
-    } else {
+      if (playerStepIndex === path.length - 1) {{
+        completeCurrentStage(false);
+      }}
+    }} else {{
       triggerPenalty();
-    }
-  }
+    }}
+  }}
 
-  function triggerPenalty() {
-    if (currentStage === 4) {
-      // Stage 4: 아무 효과음 없이 건조하게 'wrong way.' 띄우고 시작점으로 강제 귀환
-      playerPos = { x: path[0].x, y: path[0].y };
+  function triggerPenalty() {{
+    if (currentStage === 4) {{
+      playerPos = {{ x: path[0].x, y: path[0].y }};
       playerStepIndex = 0;
       phaseDisplay.innerText = 'wrong way.';
       phaseDisplay.style.color = '#aaaaaa';
 
       clearTimeout(wrongWayTimeout);
-      wrongWayTimeout = setTimeout(() => {
-        if (gameState === 'PLAY' && currentStage === 4) {
+      wrongWayTimeout = setTimeout(() => {{
+        if (gameState === 'PLAY' && currentStage === 4) {{
           phaseDisplay.innerText = 'where is the way?';
           phaseDisplay.style.color = '#777777';
-        }
-      }, 900);
-    } else {
+        }}
+      }}, 900);
+    }} else {{
       playTone(180, 0.12, 'triangle', 0.15);
       bumpFlashTimer = 8;
       phaseDisplay.innerText = 'TRY AGAIN!';
-      setTimeout(() => {
+      setTimeout(() => {{
         if (gameState === 'PLAY') phaseDisplay.innerText = 'GO!';
-      }, 450);
-    }
-  }
+      }}, 450);
+    }}
+  }}
 
-  function handleFail(reason) {
+  function handleFail(reason) {{
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     gameState = 'TRANSITION';
     phaseDisplay.innerText = reason;
-    setTimeout(() => {
+    setTimeout(() => {{
       setupStage(currentStage);
-    }, 1100);
-  }
+    }}, 1100);
+  }}
 
-  // 건조하게 무서운 오류 메시지 출력 후 화면 꺼짐
-  function cutOffGame() {
+  function cutOffGame() {{
     gameState = 'OFF';
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     stopDryHorrorBGM();
+    realityTear.style.display = 'none';
 
-    // 낮고 짧은 단절음 1회 후 무음
     playTone(55, 0.15, 'sawtooth', 0.12);
-    setTimeout(() => {
-      if (audioCtx) {
-        try { audioCtx.close(); } catch (e) {}
-      }
-    }, 180);
+    setTimeout(() => {{
+      if (audioCtx) {{
+        try {{ audioCtx.close(); }} catch (e) {{}}
+      }}
+    }}, 180);
 
     crashScreen.style.display = 'flex';
 
-    // 몇 초간 건조한 오류 로그를 보여준 뒤 텍스트마저 사라지고 완전히 꺼짐
-    setTimeout(() => {
+    setTimeout(() => {{
       document.getElementById('crash-text').style.display = 'none';
-      try { window.close(); } catch (e) {}
-    }, 3500);
-  }
+      try {{ window.close(); }} catch (e) {{}}
+    }}, 3500);
+  }}
 
-  function playClearFanfare() {
+  function playClearFanfare() {{
     const notes = [523.25, 659.25, 783.99, 1046.50];
-    notes.forEach((freq, idx) => {
+    notes.forEach((freq, idx) => {{
       setTimeout(() => playTone(freq, 0.14, 'square', 0.14), idx * 90);
-    });
-  }
+    }});
+  }}
 
-  // 플레이어 아이콘: 8-Bit 지도 위치 핀 (Map Pin) 고정
-  function drawMapPin(cx, cy, cellSize) {
+  // 플레이어 아이콘: 8-Bit 지도 위치 핀 고정
+  function drawMapPin(cx, cy, cellSize) {{
     ctx.fillStyle = bumpFlashTimer > 0 ? '#666666' : '#ffffff';
     if (bumpFlashTimer > 0) bumpFlashTimer--;
 
     const s = Math.max(3, Math.floor(cellSize / 8));
-    // 핀 상단 둥근 머리 부분 (도트)
     ctx.fillRect(cx - s, cy - s * 2, s * 2, s);
     ctx.fillRect(cx - s * 2, cy - s, s * 4, s * 2);
-    // 핀 하단 뾰족한 침 부분
     ctx.fillRect(cx - s, cy + s, s * 2, s);
     ctx.fillRect(cx - Math.floor(s / 2), cy + s * 2, s, s);
 
-    // 핀 중앙의 검은색 구멍
     ctx.fillStyle = '#000000';
     ctx.fillRect(cx - Math.floor(s / 2), cy - Math.floor(s / 2), s, s);
-  }
+  }}
 
-  function render() {
+  function render() {{
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (gameState === 'MENU' || gameState === 'OFF') {
+    if (gameState === 'MENU' || gameState === 'OFF') {{
       requestAnimationFrame(render);
       return;
-    }
+    }}
 
     const cfg = STAGE_CONFIG[currentStage];
-    const cellSize = canvas.width / cfg.grid;
+    const cellW = canvas.width / cfg.grid;
+    const cellH = canvas.height / cfg.grid;
+    const cellSize = Math.min(cellW, cellH);
 
-    if (!cfg.extreme) {
+    if (!cfg.extreme) {{
       ctx.fillStyle = '#333333';
-      for (let x = 0; x < cfg.grid; x++) {
-        for (let y = 0; y < cfg.grid; y++) {
-          ctx.fillRect(x * cellSize + cellSize / 2 - 2, y * cellSize + cellSize / 2 - 2, 4, 4);
-        }
-      }
-    }
+      for (let x = 0; x < cfg.grid; x++) {{
+        for (let y = 0; y < cfg.grid; y++) {{
+          ctx.fillRect(x * cellW + cellW / 2 - 2, y * cellH + cellH / 2 - 2, 4, 4);
+        }}
+      }}
+    }}
 
-    if (gameState === 'REVEAL' && revealedCount > 0) {
+    if (gameState === 'REVEAL' && revealedCount > 0) {{
       ctx.strokeStyle = cfg.extreme ? '#777777' : '#ffffff';
       ctx.lineWidth = cfg.extreme ? 2 : 5;
       ctx.lineCap = 'square';
       ctx.beginPath();
 
-      for (let i = 0; i < revealedCount; i++) {
-        const px = path[i].x * cellSize + cellSize / 2;
-        const py = path[i].y * cellSize + cellSize / 2;
+      for (let i = 0; i < revealedCount; i++) {{
+        const px = path[i].x * cellW + cellW / 2;
+        const py = path[i].y * cellH + cellH / 2;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
-      }
+      }}
       ctx.stroke();
 
-      if (cfg.extreme && fakePaths.length > 0 && revealedCount > 5) {
+      if (cfg.extreme && fakePaths.length > 0 && revealedCount > 5) {{
         ctx.strokeStyle = '#333333';
         ctx.lineWidth = 2;
-        fakePaths.forEach(fp => {
+        fakePaths.forEach(fp => {{
           ctx.beginPath();
-          ctx.moveTo(fp[0].x * cellSize + cellSize / 2, fp[0].y * cellSize + cellSize / 2);
-          ctx.lineTo(fp[1].x * cellSize + cellSize / 2, fp[1].y * cellSize + cellSize / 2);
+          ctx.moveTo(fp[0].x * cellW + cellW / 2, fp[0].y * cellH + cellH / 2);
+          ctx.lineTo(fp[1].x * cellW + cellW / 2, fp[1].y * cellH + cellH / 2);
           ctx.stroke();
-        });
-      }
+        }});
+      }}
 
       const tip = path[revealedCount - 1];
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(
-        tip.x * cellSize + cellSize / 2 - 5,
-        tip.y * cellSize + cellSize / 2 - 5,
+        tip.x * cellW + cellW / 2 - 5,
+        tip.y * cellH + cellH / 2 - 5,
         10, 10
       );
 
-      if (revealedCount === path.length && !cfg.extreme) {
+      if (revealedCount === path.length && !cfg.extreme) {{
         const end = path[path.length - 1];
-        const ex = end.x * cellSize + cellSize / 2;
-        const ey = end.y * cellSize + cellSize / 2;
+        const ex = end.x * cellW + cellW / 2;
+        const ey = end.y * cellH + cellH / 2;
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(ex - 8, ey - 8); ctx.lineTo(ex + 8, ey + 8);
         ctx.moveTo(ex + 8, ey - 8); ctx.lineTo(ex - 8, ey + 8);
         ctx.stroke();
-      }
-    }
+      }}
+    }}
 
-    const pCx = playerPos.x * cellSize + cellSize / 2;
-    const pCy = playerPos.y * cellSize + cellSize / 2;
+    const pCx = playerPos.x * cellW + cellW / 2;
+    const pCy = playerPos.y * cellH + cellH / 2;
 
-    if (gameState === 'REVEAL') {
+    if (gameState === 'REVEAL') {{
       drawMapPin(pCx, pCy, cellSize);
-    } else if (gameState === 'PLAY') {
-      if (!cfg.hidePlayer) {
-        if (playerStepIndex > 0) {
+    }} else if (gameState === 'PLAY') {{
+      if (!cfg.hidePlayer) {{
+        if (playerStepIndex > 0) {{
           ctx.strokeStyle = '#444444';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          for (let i = 0; i <= playerStepIndex; i++) {
-            const tx = path[i].x * cellSize + cellSize / 2;
-            const ty = path[i].y * cellSize + cellSize / 2;
+          for (let i = 0; i <= playerStepIndex; i++) {{
+            const tx = path[i].x * cellW + cellW / 2;
+            const ty = path[i].y * cellH + cellH / 2;
             if (i === 0) ctx.moveTo(tx, ty);
             else ctx.lineTo(tx, ty);
-          }
+          }}
           ctx.stroke();
-        }
+        }}
         drawMapPin(pCx, pCy, cellSize);
-      }
-    } else if (gameState === 'TRANSITION') {
+      }}
+    }} else if (gameState === 'TRANSITION') {{
       ctx.strokeStyle = '#666666';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      path.forEach((pt, idx) => {
-        const x = pt.x * cellSize + cellSize / 2;
-        const y = pt.y * cellSize + cellSize / 2;
+      path.forEach((pt, idx) => {{
+        const x = pt.x * cellW + cellW / 2;
+        const y = pt.y * cellH + cellH / 2;
         if (idx === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
-      });
+      }});
       ctx.stroke();
       drawMapPin(pCx, pCy, cellSize);
-    }
+    }}
 
     requestAnimationFrame(render);
-  }
+  }}
 
+  // 이벤트 리스너
   startBtn.addEventListener('click', startGame);
+  quitBtn.addEventListener('click', () => {{
+    playTone(300, 0.1, 'triangle', 0.12);
+    cutOffGame();
+  }});
+
+  // 종이 균열 이스터에그 클릭 시 즉시 스테이지 통과
+  realityTear.addEventListener('click', (e) => {{
+    e.stopPropagation();
+    if (gameState === 'REVEAL' || gameState === 'PLAY') {{
+      completeCurrentStage(true);
+    }}
+  }});
+
   document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
   document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
   document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
   document.getElementById('btn-right').addEventListener('click', () => handleMove(1, 0));
 
-  document.body.addEventListener('click', () => {
+  document.body.addEventListener('click', () => {{
     window.focus();
-  });
+  }});
 
-  window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+  window.addEventListener('keydown', (e) => {{
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {{
       e.preventDefault();
-    }
-    if (gameState === 'MENU' && (e.key === 'Enter' || e.key === ' ')) {
+    }}
+    if (gameState === 'MENU' && (e.key === 'Enter' || e.key === ' ')) {{
       startGame();
       return;
-    }
-    switch (e.key) {
+    }}
+    switch (e.key) {{
       case 'ArrowUp': case 'w': case 'W': handleMove(0, -1); break;
       case 'ArrowDown': case 's': case 'S': handleMove(0, 1); break;
       case 'ArrowLeft': case 'a': case 'A': handleMove(-1, 0); break;
       case 'ArrowRight': case 'd': case 'D': handleMove(1, 0); break;
       case 'Escape':
-        if (gameState !== 'MENU' && gameState !== 'OFF') {
+        if (gameState !== 'MENU' && gameState !== 'OFF') {{
           setupStage(currentStage);
-        }
+        }}
         break;
-    }
-  });
+    }}
+  }});
 
   requestAnimationFrame(render);
-})();
+}})();
 </script>
 </body>
 </html>
 """
 
-components.html(game_html, height=680, scrolling=False)
+components.html(game_html, height=640, scrolling=False)
