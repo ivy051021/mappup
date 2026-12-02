@@ -36,14 +36,6 @@ tear_b64 = get_base64_image([
     "tear.png"
 ])
 
-# 만약 직접 넣은 한국 항공샷 파일이 있으면 우선 사용하고, 없으면 내장된 한국 도심 항공 사진 URL 자동 사용
-custom_korea_b64 = get_base64_image([
-    "korea_aerial.jpg",
-    "korea_aerial.png",
-    "한국항공샷.jpg",
-    "한국항공샷.png"
-])
-
 st.markdown("""
     <style>
         .stApp {
@@ -71,6 +63,10 @@ game_html = f"""
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<!-- 실제 지도 앱(한국 위성지도 + 도로/지명 라벨) 렌더링을 위한 Leaflet 라이브러리 -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap');
 
@@ -178,7 +174,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 발랄한 플래시 게임풍 타이틀 화면 (로고 2배 확대)
+     1. 발랄한 플래시 게임풍 타이틀 화면 (로고 실제 2배 확대)
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -258,29 +254,31 @@ game_html = f"""
   }}
 
   .logo-area {{
-    position: relative;
+    position: absolute;
+    top: -12px;
+    left: -14px;
     z-index: 5;
-    align-self: flex-start;
-    margin: 4px 0 0 8px;
     animation: floatLogo 2.6s infinite ease-in-out;
     filter: drop-shadow(0 6px 12px rgba(180, 60, 100, 0.28));
     pointer-events: none;
   }}
 
-  /* 기존 대비 2배 크기로 대폭 확대한 로고 */
+  /* PNG 내부 빈 여백을 상쇄하고 로고 글씨 자체가 2배 크기로 보이도록 확대 */
   .logo-img {{
-    width: 470px;
-    max-height: 315px;
+    width: 520px;
+    height: auto;
+    max-height: none;
+    transform: scale(1.38);
+    transform-origin: top left;
     object-fit: contain;
     mix-blend-mode: screen;
-    border-radius: 16px;
   }}
 
   .flash-vector-logo {{
     font-family: 'Fredoka One', cursive, sans-serif;
     text-align: left;
     line-height: 0.92;
-    margin: 14px 0 0 14px;
+    margin: 26px 0 0 28px;
   }}
   .flash-vector-logo .top-line {{
     font-size: 68px;
@@ -367,50 +365,31 @@ game_html = f"""
   }}
 
   /* =========================================================
-     2. 스케치 그대로의 3단계 현실 균열 연출 (① 실금 → ② 열림 → ③ 전체 벗겨짐)
+     2. 3단계 현실 균열 (① 사진 없이 희미한 선만 → ② 커서 올리면 한국 위성지도 열림 → ③ 클릭 시 전체 벗겨짐)
      ========================================================= */
-  /* 화면 전체 크기로 고정된 현실 한국 항공 사진 레이어 */
   #reality-full-layer {{
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 16;
     display: none;
-    /* ① 기본 화면 상태: 모서리 구석에 아주 얇고 거친 지그재그 실금만 열려 있음 */
-    clip-path: polygon(
-      76% 0%, 81% 5%, 85% 3%, 89% 9%, 94% 8%, 97% 14%, 100% 17%,
-      100% 21%, 94% 17%, 91% 12%, 86% 11%, 82% 7%, 77% 5%, 73% 0%
-    );
-    transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 평소(CLOSED)에는 opacity: 0 이므로 지도가 전혀 보이지 않음 */
+    opacity: 0;
+    transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     pointer-events: none;
+    background-color: #1a2421;
   }}
 
-  /* 구석 클릭/호버 감지를 위한 히트박스 */
-  #reality-tear-hitbox {{
-    position: absolute;
-    width: 145px;
-    height: 115px;
-    cursor: pointer;
-    z-index: 19;
-    display: none;
+  /* 실제 한국 지도 앱 위성지도 컨테이너 */
+  #korea-satellite-map {{
+    width: 100%;
+    height: 100%;
+    z-index: 1;
   }}
 
-  /* 실제 한국 도심 항공 사진 */
-  #reality-city-photo {{
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    object-fit: cover;
-  }}
-
-  /* 찢어진 종이의 거친 하얀 단면 테두리 & 그림자 */
-  #torn-paper-rim {{
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    z-index: 17;
-    pointer-events: none;
-    display: none;
+  .leaflet-control-attribution,
+  .leaflet-control-zoom {{
+    display: none !important;
   }}
 
   /* 찢어진 종이 사진(찢ㅇ겨진거.jpg) 텍스처 오버레이 */
@@ -420,8 +399,29 @@ game_html = f"""
     width: 100%; height: 100%;
     object-fit: cover;
     mix-blend-mode: screen;
-    opacity: 0.55;
+    opacity: 0.45;
+    z-index: 3;
     pointer-events: none;
+  }}
+
+  /* 평소(CLOSED)에는 이 종이 실금 선만 어두운 배경 위에 희미하게 보임 */
+  #torn-paper-rim {{
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 17;
+    pointer-events: none;
+    display: none;
+    transition: opacity 0.3s ease;
+  }}
+
+  #reality-tear-hitbox {{
+    position: absolute;
+    width: 135px;
+    height: 105px;
+    cursor: pointer;
+    z-index: 19;
+    display: none;
   }}
 
   /* =========================================================
@@ -555,21 +555,16 @@ game_html = f"""
       <div class="scanlines"></div>
       <div class="horror-vignette" id="vignette"></div>
 
-      <!-- ①~③ 현실 균열 & 한국 항공 사진 전체 레이어 -->
+      <!-- 현실 한국 위성 지도 앱 레이어 (마우스 올리기 전까지는 투명 숨김) -->
       <div id="reality-full-layer">
-        <img id="reality-city-photo" src="" alt="Korea City Aerial"/>
+        <div id="korea-satellite-map"></div>
         <img id="real-paper-texture" src="" alt=""/>
       </div>
 
-      <!-- 거친 종이 찢어진 단면 SVG 테두리 (① 실금 / ② 열림 / ③ 벗겨짐 상태 연동) -->
+      <!-- 마우스 올리기 전: 어두운 화면 구석에 희미하게 보이는 종이 실금 선 -->
       <svg id="torn-paper-rim" viewBox="0 0 560 460" preserveAspectRatio="none">
-        <defs>
-          <filter id="tear-shadow" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.85"/>
-          </filter>
-        </defs>
-        <path id="torn-rim-path-1" d="" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linejoin="round" filter="url(#tear-shadow)"/>
-        <path id="torn-rim-path-2" d="" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round" filter="url(#tear-shadow)"/>
+        <path id="torn-rim-path-1" d="" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round"/>
+        <path id="torn-rim-path-2" d="" fill="none" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/>
       </svg>
 
       <!-- 모서리 커서 감지 히트박스 -->
@@ -594,10 +589,10 @@ game_html = f"""
           </svg>
         </div>
 
-        <div class="sparkle" style="top: 14%; left: 68%; animation-delay: 0s;"></div>
-        <div class="sparkle" style="top: 26%; left: 86%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="top: 14%; left: 72%; animation-delay: 0s;"></div>
+        <div class="sparkle" style="top: 26%; left: 88%; animation-delay: 0.5s;"></div>
         <div class="sparkle" style="top: 66%; left: 16%; animation-delay: 0.9s;"></div>
-        <div class="sparkle" style="top: 44%; left: 58%; animation-delay: 0.3s;"></div>
+        <div class="sparkle" style="top: 44%; left: 62%; animation-delay: 0.3s;"></div>
 
         <div class="logo-area" id="vector-logo-box">
           <div class="flash-vector-logo">
@@ -668,7 +663,6 @@ game_html = f"""
   const crashScreen = document.getElementById('crash-screen');
   const gameContainer = document.getElementById('game-container');
   const realityFullLayer = document.getElementById('reality-full-layer');
-  const realityCityPhoto = document.getElementById('reality-city-photo');
   const realPaperTexture = document.getElementById('real-paper-texture');
   const tornPaperRim = document.getElementById('torn-paper-rim');
   const tornRimPath1 = document.getElementById('torn-rim-path-1');
@@ -703,41 +697,72 @@ game_html = f"""
     realPaperTexture.style.display = 'none';
   }}
 
-  // 4. 국내(한국 서울 도심/한강/교차로) 실제 항공 사진 URL 목록 (외부에서 자동 로드)
-  const customKoreaB64 = "{custom_korea_b64}";
-  const KOREA_AERIAL_PHOTOS = [
-    "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=85", // 서울 도심 고층 빌딩·도로 항공뷰
-    "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=85", // 서울 한강·교량·아파트 단지 항공뷰
-    "https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=900&q=85", // 서울 도심 야경·도로망 항공뷰
-    "https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&w=900&q=85"  // 한국 도심 교차로·고속도로 항공샷
+  // =========================================================
+  // 4. 한국 지도 앱 위성지도 초기화 (보내주신 서울 성북구 정릉/내부순환로 등 실제 한국 위성뷰)
+  // =========================================================
+  let leafletMap = null;
+  const KOREA_MAP_COORDS = [
+    {{ lat: 37.6062, lng: 127.0185, zoom: 16 }}, // Stage 1: 서울 성북구 정릉·길음·내부순환로 위성뷰 (스크린샷 지역!)
+    {{ lat: 37.4979, lng: 127.0276, zoom: 16 }}, // Stage 2: 서울 강남역·테헤란로 교차로 위성뷰
+    {{ lat: 37.5264, lng: 126.9328, zoom: 16 }}, // Stage 3: 서울 여의도 한강공원·원효대교 위성뷰
+    {{ lat: 37.5729, lng: 126.9769, zoom: 16 }}  // Stage 4: 서울 광화문·세종대로 위성뷰
   ];
 
+  function initKoreaSatelliteMap(stage) {{
+    const coord = KOREA_MAP_COORDS[(stage - 1) % KOREA_MAP_COORDS.length];
+    try {{
+      if (!leafletMap && typeof L !== 'undefined') {{
+        leafletMap = L.map('korea-satellite-map', {{
+          center: [coord.lat, coord.lng],
+          zoom: coord.zoom,
+          zoomControl: false,
+          attributionControl: false,
+          dragging: false,
+          scrollWheelZoom: false,
+          doubleClickZoom: false
+        }});
+
+        // 1) 고해상도 위성 사진 베이스 레이어 (Esri World Imagery)
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+          maxZoom: 19
+        }}).addTo(leafletMap);
+
+        // 2) 한국어 도로명·지하철역·지명 라벨 오버레이 (Carto/OSM 라벨)
+        L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{{z}}/{{x}}/{{y}}{{r}}.png', {{
+          subdomains: 'abcd',
+          maxZoom: 19
+        }}).addTo(leafletMap);
+      }} else if (leafletMap) {{
+        leafletMap.setView([coord.lat, coord.lng], coord.zoom, {{ animate: false }});
+        setTimeout(() => leafletMap.invalidateSize(), 50);
+      }}
+    }} catch (e) {{}}
+  }}
+
   // =========================================================
-  // 스케치 그대로의 3단계 모서리 균열 데이터 (① 실금 → ② 열림 → ③ 전체 벗겨짐)
+  // 5. 스케치 그대로의 3단계 모서리 균열 데이터
+  //    ① CLOSED: 사진 전혀 안 보이고 희미한 찢어진 종이 실금 선만 보임
+  //    ② HOVER: 커서를 갖다 대면 균열이 열리며 한국 위성지도 일부분이 보임
+  //    ③ PEELED: 클릭하면 화면 전체가 한국 위성지도로 벗겨짐
   // =========================================================
   const TEAR_CORNERS = {{
-    // Stage 1: 우측 상단 모서리 (스케치와 동일한 위치!)
     1: {{
       hitbox: {{ top: '0px', right: '0px', left: 'auto', bottom: 'auto' }},
-      // ① 기본 화면: 우측 상단 모서리에 종이가 찢어진 지그재그 실금
-      closedClip: 'polygon(74% 0%, 79% 5%, 83% 3%, 88% 9%, 92% 7%, 96% 14%, 100% 18%, 100% 21%, 94% 16%, 90% 11%, 85% 10%, 81% 6%, 76% 4%, 71% 0%)',
-      closedRim1: 'M 414,0 L 442,23 L 465,14 L 493,41 L 515,32 L 538,64 L 560,83',
-      closedRim2: 'M 398,0 L 426,18 L 454,28 L 476,46 L 504,51 L 526,74 L 560,97',
-      // ② 커서를 갖다 대면: 균열이 넓게 벌어지며 도시 항공 사진의 일부분이 보임
+      closedClip: 'polygon(76% 0%, 81% 5%, 85% 3%, 89% 9%, 94% 8%, 97% 14%, 100% 17%, 100% 18%, 96% 15%, 93% 9%, 88% 10%, 84% 4%, 80% 6%, 75% 0%)',
+      closedRim1: 'M 426,0 L 454,23 L 476,14 L 498,41 L 526,37 L 543,64 L 560,78',
+      closedRim2: 'M 418,0 L 446,27 L 468,18 L 490,46 L 518,41 L 535,69 L 560,84',
       hoverClip: 'polygon(64% 0%, 70% 8%, 76% 6%, 81% 15%, 87% 13%, 92% 23%, 97% 22%, 100% 30%, 100% 37%, 92% 33%, 86% 35%, 80% 27%, 74% 28%, 68% 19%, 62% 17%, 58% 7%, 54% 0%)',
       hoverRim1: 'M 358,0 L 392,37 L 426,28 L 454,69 L 487,60 L 515,106 L 543,101 L 560,138',
       hoverRim2: 'M 302,0 L 325,32 L 347,78 L 381,87 L 414,129 L 448,124 L 482,161 L 515,152 L 560,170',
-      // ③ 클릭하면: 찢어진 종이가 대각선 전체로 벗겨지면서 도시 사진 전체가 드러남
       peeledClip: 'polygon(0% 0%, 100% 0%, 100% 100%, 4% 100%, 2% 96%, 0% 93%)',
       peeledRim1: 'M 0,428 L 11,442 L 22,460',
       peeledRim2: ''
     }},
-    // Stage 2: 좌측 하단 모서리
     2: {{
       hitbox: {{ bottom: '0px', left: '0px', top: 'auto', right: 'auto' }},
-      closedClip: 'polygon(0% 79%, 5% 83%, 9% 88%, 15% 91%, 19% 96%, 25% 100%, 21% 100%, 16% 97%, 11% 92%, 6% 89%, 2% 84%, 0% 82%)',
-      closedRim1: 'M 0,363 L 28,382 L 50,405 L 84,419 L 106,442 L 140,460',
-      closedRim2: 'M 0,377 L 11,386 L 34,409 L 62,423 L 90,446 L 118,460',
+      closedClip: 'polygon(0% 80%, 5% 84%, 9% 89%, 15% 92%, 19% 97%, 24% 100%, 23% 100%, 18% 97%, 14% 93%, 8% 90%, 4% 85%, 0% 81%)',
+      closedRim1: 'M 0,368 L 28,386 L 50,409 L 84,423 L 106,446 L 134,460',
+      closedRim2: 'M 0,374 L 22,391 L 45,414 L 78,428 L 101,451 L 126,460',
       hoverClip: 'polygon(0% 64%, 7% 68%, 11% 75%, 18% 77%, 22% 85%, 30% 88%, 35% 95%, 42% 100%, 33% 100%, 26% 95%, 20% 94%, 14% 87%, 8% 85%, 3% 77%, 0% 74%)',
       hoverRim1: 'M 0,294 L 39,313 L 62,345 L 101,354 L 123,391 L 168,405 L 196,437 L 235,460',
       hoverRim2: 'M 0,340 L 17,354 L 45,391 L 78,400 L 112,432 L 146,437 L 185,460',
@@ -745,12 +770,11 @@ game_html = f"""
       peeledRim1: 'M 538,0 L 549,18 L 560,32',
       peeledRim2: ''
     }},
-    // Stage 3: 좌측 상단 모서리
     3: {{
       hitbox: {{ top: '0px', left: '0px', right: 'auto', bottom: 'auto' }},
-      closedClip: 'polygon(0% 18%, 5% 14%, 9% 9%, 15% 7%, 20% 3%, 26% 0%, 29% 0%, 23% 5%, 18% 9%, 12% 11%, 7% 16%, 0% 21%)',
-      closedRim1: 'M 0,83 L 28,64 L 50,41 L 84,32 L 112,14 L 146,0',
-      closedRim2: 'M 0,97 L 39,74 L 67,51 L 101,41 L 129,23 L 162,0',
+      closedClip: 'polygon(0% 18%, 5% 14%, 9% 9%, 15% 7%, 20% 3%, 25% 0%, 26% 0%, 21% 4%, 16% 8%, 10% 10%, 6% 15%, 0% 19%)',
+      closedRim1: 'M 0,83 L 28,64 L 50,41 L 84,32 L 112,14 L 140,0',
+      closedRim2: 'M 0,89 L 34,69 L 56,46 L 90,37 L 118,18 L 146,0',
       hoverClip: 'polygon(0% 32%, 6% 26%, 12% 25%, 17% 17%, 24% 15%, 29% 7%, 36% 5%, 42% 0%, 48% 0%, 43% 9%, 36% 14%, 31% 22%, 23% 25%, 18% 33%, 10% 35%, 4% 41%, 0% 43%)',
       hoverRim1: 'M 0,147 L 34,120 L 67,115 L 95,78 L 134,69 L 162,32 L 202,23 L 235,0',
       hoverRim2: 'M 0,198 L 22,189 L 56,161 L 101,152 L 129,115 L 174,101 L 202,64 L 241,41 L 269,0',
@@ -758,12 +782,11 @@ game_html = f"""
       peeledRim1: 'M 560,428 L 543,442 L 532,460',
       peeledRim2: ''
     }},
-    // Stage 4: 우측 하단 모서리 (어둠 속에 숨겨진 탈출 균열)
     4: {{
       hitbox: {{ bottom: '0px', right: '0px', top: 'auto', left: 'auto' }},
-      closedClip: 'polygon(75% 100%, 80% 95%, 85% 93%, 90% 88%, 95% 85%, 100% 80%, 100% 83%, 96% 88%, 91% 91%, 86% 95%, 81% 97%, 78% 100%)',
-      closedRim1: 'M 420,460 L 448,437 L 476,428 L 504,405 L 532,391 L 560,368',
-      closedRim2: 'M 437,460 L 454,446 L 482,437 L 510,419 L 538,405 L 560,382',
+      closedClip: 'polygon(76% 100%, 81% 95%, 86% 93%, 91% 88%, 96% 85%, 100% 80%, 100% 81%, 97% 86%, 92% 89%, 87% 94%, 82% 96%, 77% 100%)',
+      closedRim1: 'M 426,460 L 454,437 L 482,428 L 510,405 L 538,391 L 560,368',
+      closedRim2: 'M 432,460 L 459,442 L 487,432 L 515,409 L 543,396 L 560,374',
       hoverClip: 'polygon(60% 100%, 66% 93%, 72% 92%, 78% 84%, 84% 82%, 89% 74%, 95% 71%, 100% 64%, 100% 72%, 94% 78%, 89% 85%, 82% 88%, 77% 95%, 70% 97%, 65% 100%)',
       hoverRim1: 'M 336,460 L 370,428 L 403,423 L 437,386 L 470,377 L 498,340 L 532,327 L 560,294',
       hoverRim2: 'M 364,460 L 392,446 L 431,437 L 459,405 L 498,391 L 526,359 L 560,331',
@@ -778,22 +801,32 @@ game_html = f"""
   function setTearVisualState(stage, state) {{
     const data = TEAR_CORNERS[stage] || TEAR_CORNERS[1];
     if (state === 'CLOSED') {{
+      // 마우스 안 갖다 댔을 때: 위성 지도 사진은 완전히 감추고(opacity: 0), 희미한 종이 실금 선만 보임
       realityFullLayer.style.clipPath = data.closedClip;
+      realityFullLayer.style.opacity = '0';
       tornRimPath1.setAttribute('d', data.closedRim1);
       tornRimPath2.setAttribute('d', data.closedRim2);
-      realityFullLayer.style.opacity = stage === 4 ? '0.45' : '0.75';
-      tornPaperRim.style.opacity = stage === 4 ? '0.35' : '0.65';
+      tornRimPath1.setAttribute('stroke', stage === 4 ? '#333333' : '#555555');
+      tornRimPath2.setAttribute('stroke', stage === 4 ? '#222222' : '#3a3a3a');
+      tornPaperRim.style.opacity = stage === 4 ? '0.45' : '0.6';
     }} else if (state === 'HOVER') {{
+      // 커서를 갖다 댔을 때: 틈이 열리면서 한국 위성지도 일부분이 선명하게 나타남
+      if (leafletMap) leafletMap.invalidateSize();
       realityFullLayer.style.clipPath = data.hoverClip;
+      realityFullLayer.style.opacity = '1';
       tornRimPath1.setAttribute('d', data.hoverRim1);
       tornRimPath2.setAttribute('d', data.hoverRim2);
-      realityFullLayer.style.opacity = '1';
+      tornRimPath1.setAttribute('stroke', '#f1f5f9');
+      tornRimPath2.setAttribute('stroke', '#cbd5e1');
       tornPaperRim.style.opacity = '1';
     }} else if (state === 'PEELED') {{
+      // 클릭했을 때: 균열이 완전히 벗겨지며 한국 위성지도 전체가 드러남
+      if (leafletMap) leafletMap.invalidateSize();
       realityFullLayer.style.clipPath = data.peeledClip;
+      realityFullLayer.style.opacity = '1';
       tornRimPath1.setAttribute('d', data.peeledRim1);
       tornRimPath2.setAttribute('d', data.peeledRim2);
-      realityFullLayer.style.opacity = '1';
+      tornRimPath1.setAttribute('stroke', '#f1f5f9');
       tornPaperRim.style.opacity = '1';
     }}
   }}
@@ -806,15 +839,11 @@ game_html = f"""
     realityTearHitbox.style.left = data.hitbox.left;
     realityTearHitbox.style.right = data.hitbox.right;
 
-    if (customKoreaB64) {{
-      realityCityPhoto.src = `data:image/jpeg;base64,${{customKoreaB64}}`;
-    }} else {{
-      realityCityPhoto.src = KOREA_AERIAL_PHOTOS[(stage - 1) % KOREA_AERIAL_PHOTOS.length];
-    }}
-
     realityFullLayer.style.display = 'block';
     tornPaperRim.style.display = 'block';
     realityTearHitbox.style.display = 'block';
+
+    initKoreaSatelliteMap(stage);
     setTearVisualState(stage, 'CLOSED');
   }}
 
@@ -824,7 +853,6 @@ game_html = f"""
     realityTearHitbox.style.display = 'none';
   }}
 
-  // ② 커서를 갖다 대면 균열이 열리며 한국 항공 사진의 일부분이 보임
   realityTearHitbox.addEventListener('mouseenter', () => {{
     if (!isTearPeeled && (gameState === 'REVEAL' || gameState === 'PLAY')) {{
       playTone(320, 0.06, 'triangle', 0.07);
@@ -838,7 +866,6 @@ game_html = f"""
     }}
   }});
 
-  // ③ 커서로 누르면 균열이 완전히 벗겨지면서 화면 전체가 한국 도시 항공 사진으로 전환
   realityTearHitbox.addEventListener('click', (e) => {{
     e.stopPropagation();
     if (!isTearPeeled && (gameState === 'REVEAL' || gameState === 'PLAY')) {{
@@ -848,19 +875,16 @@ game_html = f"""
       clearInterval(revealInterval);
       stopDryHorrorBGM();
 
-      // 종이가 찢어지며 벗겨지는 효과음 + 전환
       playTone(190, 0.09, 'sawtooth', 0.14);
       setTimeout(() => playTone(660, 0.14, 'sine', 0.15), 90);
       setTearVisualState(currentStage, 'PEELED');
 
-      // 도시 사진 전체를 감상할 수 있도록 0.9초 보여준 뒤 스테이지 클리어 배너 표시
       setTimeout(() => {{
         completeCurrentStage(true);
-      }}, 900);
+      }}, 950);
     }}
   }});
 
-  // 부모 Streamlit 페이지 배경색 및 iframe 내부 테마 동시 전환
   function setGlobalTheme(isDark) {{
     if (isDark) {{
       document.body.classList.add('dark-mode');
