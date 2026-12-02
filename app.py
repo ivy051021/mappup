@@ -126,7 +126,7 @@ game_html = f"""
     box-shadow: none;
   }}
 
-  /* 컬러 버전 타이틀바 (첨부 이미지 스타일) */
+  /* 컬러 버전 타이틀바 */
   #window-titlebar {{
     width: 100%;
     height: 30px;
@@ -318,53 +318,6 @@ game_html = f"""
     height: 100%;
     image-rendering: pixelated;
   }}
-
-  /* =========================================================
-     Stage 4 전용 RGB 색수차 글리치 (화면 툭툭 튕김/위치 이동 없이 RGB 채널만 어긋남)
-     ========================================================= */
-  #game-container.rgb-glitch-stage4 {{
-    animation: rgbChromaticAberration 1.4s infinite;
-  }}
-
-  @keyframes rgbChromaticAberration {{
-    0%, 100% {{
-      filter:
-        drop-shadow(2px 0 0 rgba(255, 0, 55, 0.72))
-        drop-shadow(-2px 0 0 rgba(0, 240, 255, 0.72));
-    }}
-    22% {{
-      filter:
-        drop-shadow(4px 0 0 rgba(255, 0, 55, 0.88))
-        drop-shadow(-4px 0 0 rgba(0, 240, 255, 0.88));
-    }}
-    24% {{
-      filter:
-        drop-shadow(-3px 0 0 rgba(255, 0, 55, 0.82))
-        drop-shadow(3px 0 0 rgba(0, 240, 255, 0.82));
-    }}
-    26% {{
-      filter:
-        drop-shadow(1.5px 0 0 rgba(255, 0, 55, 0.65))
-        drop-shadow(-1.5px 0 0 rgba(0, 240, 255, 0.65));
-    }}
-    63% {{
-      filter:
-        drop-shadow(-5px 0 0 rgba(255, 0, 60, 0.92))
-        drop-shadow(5px 0 0 rgba(0, 245, 255, 0.92));
-    }}
-    65% {{
-      filter:
-        drop-shadow(4px 0 0 rgba(255, 0, 60, 0.85))
-        drop-shadow(-4px 0 0 rgba(0, 245, 255, 0.85));
-    }}
-    67% {{
-      filter:
-        drop-shadow(2px 0 0 rgba(255, 0, 55, 0.7))
-        drop-shadow(-2px 0 0 rgba(0, 240, 255, 0.7));
-    }}
-  }}
-
-  /* Stage 4 Canvas 위 미세한 RGB 가로 색분리 스캔 밴드 (위치 튕김 없음) */
 
   .horror-vignette {{
     position: absolute;
@@ -1520,7 +1473,6 @@ game_html = f"""
 
     positionRealityTear(stage);
 
-    // Stage 4에서만 RGB 글리치 효과 적용 (Stage 1~3은 깔끔하게 유지)
     if (cfg.extreme) {{
       hudEl.classList.add('horror-overflow');
       phaseDisplay.classList.add('horror-spill');
@@ -1757,8 +1709,6 @@ game_html = f"""
     stopHorrorTyping();
     stopDryHorrorBGM();
     hideRealityTear();
-    gameContainer.classList.remove('rgb-glitch-stage4');
-    rgbGlitchOverlay.style.display = 'none';
 
     playHeavyThudCutoff();
 
@@ -1806,11 +1756,6 @@ game_html = f"""
 
     ctx.fillStyle = '#000000';
     ctx.fillRect(cx - Math.floor(s / 2), cy - Math.floor(s / 2), s, s);
-  }}
-
-  // Stage 4 전용 순수 RGB 색수차 패스 (좌표를 툭툭 튕기지 않고 R/C 잔상만 겹침)
-
-    ctx.restore();
   }}
 
   function render() {{
