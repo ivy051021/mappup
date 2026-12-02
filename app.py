@@ -106,6 +106,15 @@ game_html = f"""
     position: relative;
   }}
 
+  /* HUD + 게임 컨테이너 + 상태바를 하나로 묶어 타이틀 화면이 전체 크기를 덮도록 구성 */
+  #stage-area {{
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }}
+
   body.menu-mode #hud,
   body.menu-mode #status-bar {{
     visibility: hidden;
@@ -163,7 +172,7 @@ game_html = f"""
 
   #game-container {{
     position: relative;
-    width: 560px;
+    width: 100%;
     height: 460px;
     border: 4px solid #222222;
     background-color: #ffffff;
@@ -172,10 +181,9 @@ game_html = f"""
     transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
   }}
 
-  /* 타이틀 화면에서는 검은 테두리 제거 */
   body.menu-mode #game-container {{
     border: none !important;
-    box-shadow: 0 12px 30px rgba(255, 143, 171, 0.22);
+    box-shadow: none !important;
   }}
 
   body.dark-mode #game-container {{
@@ -192,12 +200,11 @@ game_html = f"""
   }}
 
   /* =========================================================
-     움직이는 CRT 플리커 (타이틀 화면부터 적용, 넓고 굵은 간격 & 검은 화면 시인성 확보)
+     움직이는 CRT 주사선 플리커 (혼자 내려오는 밝은 롤링 선 제거, 넓고 굵은 주사선만 유지)
      ========================================================= */
   .scanlines {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    /* 간격을 10px로 넓혀 자잘하지 않고 선명하게 보이도록 조정 */
     background: repeating-linear-gradient(
       180deg,
       rgba(255, 255, 255, 0) 0px,
@@ -211,7 +218,6 @@ game_html = f"""
     animation: scanlineScroll 8s linear infinite, crtFlickerPulse 0.38s steps(2, end) infinite;
   }}
 
-  /* 어두운 게임 화면에서는 은은한 회백색 주사선 명암을 섞어 검은 바탕 위에서도 또렷하게 표시 */
   body.dark-mode .scanlines {{
     background: repeating-linear-gradient(
       180deg,
@@ -231,42 +237,6 @@ game_html = f"""
     0%   {{ opacity: 0.96; }}
     50%  {{ opacity: 0.68; }}
     100% {{ opacity: 0.92; }}
-  }}
-
-  /* 넓고 굵게 위에서 아래로 천천히 쓸고 내려가는 플리커 밴드 (타이틀부터 동작) */
-  .moving-flicker-band {{
-    position: absolute;
-    top: -35%; left: 0;
-    width: 100%;
-    height: 34%;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.24) 50%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    pointer-events: none;
-    z-index: 36;
-    opacity: 1;
-    animation: rollingBar 4.8s linear infinite;
-  }}
-
-  /* 검은 게임 화면에서도 롤링 밴드가 확실히 보이도록 명도 보강 */
-  body.dark-mode .moving-flicker-band {{
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(210, 220, 230, 0.13) 45%,
-      rgba(255, 255, 255, 0.16) 50%,
-      rgba(210, 220, 230, 0.13) 55%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    animation: rollingBar 4.2s linear infinite;
-  }}
-
-  @keyframes rollingBar {{
-    0%   {{ top: -35%; }}
-    100% {{ top: 115%; }}
   }}
 
   /* Stage 1~3: 가끔 미세하게 흔들리는 약한 글리치 */
@@ -290,20 +260,9 @@ game_html = f"""
     }}
   }}
 
-  /* Stage 4: 눈부신 흰색 반짝임(invert/flash) 없이 어둡고 거칠게 찢어지는 공포 글리치 */
+  /* Stage 4: 눈부신 흰색 반짝임 없이 어둡고 거칠게 찢어지는 공포 글리치 */
   #game-container.glitch-extreme {{
     animation: extremeContainerGlitch 1.6s infinite;
-  }}
-
-  #game-container.glitch-extreme .moving-flicker-band {{
-    background: linear-gradient(
-      180deg,
-      rgba(160, 20, 35, 0) 0%,
-      rgba(180, 30, 45, 0.16) 48%,
-      rgba(120, 140, 155, 0.14) 52%,
-      rgba(160, 20, 35, 0) 100%
-    );
-    animation: rollingBar 2.1s linear infinite;
   }}
 
   @keyframes extremeContainerGlitch {{
@@ -341,7 +300,6 @@ game_html = f"""
     }}
   }}
 
-  /* Stage 4 전용 어두운 수평 찢어짐 줄무늬 (반짝임 없이 어긋남만 표현) */
   #glitch-tear-overlay {{
     position: absolute;
     top: 0; left: 0;
@@ -377,19 +335,21 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 타이틀 화면 & 로딩 오버레이
+     1. 타이틀 화면 (HUD와 하단 상태바까지 전부 포함한 전체 크기)
      ========================================================= */
   #title-screen {{
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
     background-color: #ffffff;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 30;
+    z-index: 60;
     overflow: hidden;
     cursor: default;
+    box-shadow: 0 12px 30px rgba(255, 143, 171, 0.22);
   }}
 
   #title-photo-bg {{
@@ -423,7 +383,7 @@ game_html = f"""
     position: absolute;
     bottom: 0; left: 0;
     width: 100%;
-    height: 68px;
+    height: 76px;
     z-index: 2;
     pointer-events: none;
     filter: drop-shadow(0 -2px 3px rgba(0,0,0,0.1));
@@ -453,8 +413,8 @@ game_html = f"""
   }}
 
   @keyframes floatLogoCenter {{
-    0%, 100% {{ transform: translate(-18px, -18px) rotate(-1deg); }}
-    50% {{ transform: translate(-18px, -24px) rotate(1deg); }}
+    0%, 100% {{ transform: translate(-18px, -22px) rotate(-1deg); }}
+    50% {{ transform: translate(-18px, -28px) rotate(1deg); }}
   }}
 
   .logo-area {{
@@ -469,7 +429,8 @@ game_html = f"""
   }}
 
   .logo-img {{
-    width: 495px;
+    width: 510px;
+    max-width: 92%;
     height: auto;
     object-fit: contain;
     mix-blend-mode: screen;
@@ -481,7 +442,7 @@ game_html = f"""
     line-height: 0.95;
   }}
   .flash-vector-logo .top-line {{
-    font-size: 52px;
+    font-size: 54px;
     background: linear-gradient(180deg, #fff380 0%, #ff7eb3 65%, #ff4d88 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -489,7 +450,7 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
   .flash-vector-logo .sub-line {{
-    font-size: 48px;
+    font-size: 50px;
     background: linear-gradient(180deg, #80f5ff 0%, #3b82f6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -499,7 +460,7 @@ game_html = f"""
 
   #press-enter-prompt {{
     position: absolute;
-    bottom: 44px;
+    bottom: 52px;
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -694,6 +655,7 @@ game_html = f"""
   #status-bar {{
     width: 100%;
     margin-top: 10px;
+    padding-bottom: 4px;
     font-size: 10px;
     color: #555555;
     display: flex;
@@ -705,37 +667,69 @@ game_html = f"""
     color: #aaaaaa;
   }}
 
+  /* =========================================================
+     4. 모바일 터치 컨트롤 (방향키 + ENTER 버튼)
+     ========================================================= */
+  .controls-row {{
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }}
+
   .dpad {{
-    margin-top: 10px;
     display: grid;
-    grid-template-columns: repeat(3, 44px);
-    grid-template-rows: repeat(2, 44px);
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 46px);
     gap: 6px;
   }}
-  .dpad button {{
+
+  .dpad button,
+  #btn-enter {{
     background: #ffffff;
     color: #222222;
     border: 2px solid #222222;
-    font-size: 13px;
+    font-family: 'Press Start 2P', monospace;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.45s ease;
+    transition: all 0.2s ease;
+    touch-action: manipulation;
   }}
-  body.dark-mode .dpad button {{
+
+  .dpad button {{
+    font-size: 13px;
+  }}
+
+  #btn-enter {{
+    height: 46px;
+    padding: 0 16px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    align-self: flex-end;
+  }}
+
+  body.dark-mode .dpad button,
+  body.dark-mode #btn-enter {{
     background: #000000;
     color: #ffffff;
     border-color: #ffffff;
   }}
-  .dpad button:active {{
+
+  .dpad button:active,
+  #btn-enter:active {{
     background: #ff8fab;
     color: #ffffff;
   }}
-  body.dark-mode .dpad button:active {{
+
+  body.dark-mode .dpad button:active,
+  body.dark-mode #btn-enter:active {{
     background: #ffffff;
     color: #000000;
   }}
+
   .dpad .up {{ grid-column: 2; grid-row: 1; }}
   .dpad .left {{ grid-column: 1; grid-row: 2; }}
   .dpad .down {{ grid-column: 2; grid-row: 2; }}
@@ -745,57 +739,64 @@ game_html = f"""
 <body class="menu-mode" tabindex="0">
 
   <div id="wrapper">
-    <div id="hud">
-      <span id="stage-display">STAGE 1/4</span>
-      <span id="phase-display">READY</span>
-      <span id="timer-display">TIME: --</span>
-    </div>
-
-    <div id="game-container">
-      <canvas id="gameCanvas" width="552" height="452"></canvas>
-      <div class="scanlines"></div>
-      <div class="moving-flicker-band"></div>
-      <div id="glitch-tear-overlay"></div>
-      <div class="horror-vignette" id="vignette"></div>
-
-      <!-- 한국 위성 지도 전체 배경 레이어 -->
-      <div id="reality-full-layer">
-        <div id="korea-satellite-map"></div>
+    <div id="stage-area">
+      <div id="hud">
+        <span id="stage-display">STAGE 1/4</span>
+        <span id="phase-display">READY</span>
+        <span id="timer-display">TIME: --</span>
       </div>
 
-      <!-- ① 평소(CLOSED) 상태의 긴 실금 (균열긴거.png) -->
-      <img id="crack-closed-el" src="" alt=""/>
+      <div id="game-container">
+        <canvas id="gameCanvas" width="552" height="452"></canvas>
+        <div class="scanlines"></div>
+        <div id="glitch-tear-overlay"></div>
+        <div class="horror-vignette" id="vignette"></div>
 
-      <!-- ② 호버(HOVER) 상태의 균열 경계선 (균열긴거.png) -->
-      <img id="crack-hover-edge-el" src="" alt=""/>
+        <!-- 한국 위성 지도 전체 배경 레이어 -->
+        <div id="reality-full-layer">
+          <div id="korea-satellite-map"></div>
+        </div>
 
-      <!-- 모서리 커서 감지 히트박스 -->
-      <div id="reality-tear-hitbox"></div>
+        <!-- ① 평소(CLOSED) 상태의 긴 실금 (균열긴거.png) -->
+        <img id="crack-closed-el" src="" alt=""/>
 
-      <!-- 스테이지 통과 축하 배너 -->
-      <div id="clear-banner">
-        <h2 id="clear-title">STAGE CLEAR!<br>CONGRATULATIONS!</h2>
-        <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
-      </div>
+        <!-- ② 호버(HOVER) 상태의 균열 경계선 (균열긴거.png) -->
+        <img id="crack-hover-edge-el" src="" alt=""/>
 
-      <!-- 게임 시작 시 경쾌한 효과음을 듣기 위한 짧은 로딩 화면 -->
-      <div id="loading-overlay">
-        <div id="loading-label">LOADING...</div>
-        <div class="loading-bar-frame">
-          <div id="loading-bar-fill"></div>
+        <!-- 모서리 커서 감지 히트박스 -->
+        <div id="reality-tear-hitbox"></div>
+
+        <!-- 스테이지 통과 축하 배너 -->
+        <div id="clear-banner">
+          <h2 id="clear-title">STAGE CLEAR!<br>CONGRATULATIONS!</h2>
+          <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
+        </div>
+
+        <!-- 게임 시작 시 경쾌한 효과음을 듣기 위한 짧은 로딩 화면 -->
+        <div id="loading-overlay">
+          <div id="loading-label">LOADING...</div>
+          <div class="loading-bar-frame">
+            <div id="loading-bar-fill"></div>
+          </div>
         </div>
       </div>
 
-      <!-- 발랄한 플래시 게임풍 타이틀 화면 -->
+      <div id="status-bar">
+        <span id="hint-text">STEP: 0 / 0</span>
+        <span>ESC: RESET</span>
+      </div>
+
+      <!-- 타이틀 화면: HUD와 하단 상태바까지 모두 포함한 전체 크기 -->
       <div id="title-screen">
+        <div class="scanlines"></div>
         <img id="title-photo-bg" src="" alt="Map-Pup's Quest Background"/>
 
         <div id="title-vector-bg">
           <svg class="torn-paper-edge-top" viewBox="0 0 300 36" preserveAspectRatio="none">
             <path d="M0,0 L300,0 L300,26 L282,22 L265,27 L245,20 L225,25 L205,19 L185,24 L165,18 L145,23 L125,17 L105,21 L85,15 L65,20 L45,14 L25,18 L10,12 L0,15 Z" fill="#ffffff"/>
           </svg>
-          <svg class="torn-paper-edge-bottom" viewBox="0 0 560 68" preserveAspectRatio="none">
-            <path d="M0,12 L22,18 L45,14 L68,22 L92,19 L115,27 L140,24 L165,33 L190,29 L215,38 L242,35 L268,44 L295,41 L322,49 L350,46 L378,54 L405,50 L432,57 L460,53 L490,59 L525,55 L560,60 L560,68 L0,68 Z" fill="#ffffff"/>
+          <svg class="torn-paper-edge-bottom" viewBox="0 0 560 76" preserveAspectRatio="none">
+            <path d="M0,12 L22,18 L45,14 L68,22 L92,19 L115,27 L140,24 L165,33 L190,29 L215,38 L242,35 L268,44 L295,41 L322,49 L350,46 L378,54 L405,50 L432,57 L460,53 L490,59 L525,55 L560,60 L560,76 L0,76 Z" fill="#ffffff"/>
           </svg>
         </div>
 
@@ -815,16 +816,14 @@ game_html = f"""
       </div>
     </div>
 
-    <div id="status-bar">
-      <span id="hint-text">STEP: 0 / 0</span>
-      <span>ESC: RESET</span>
-    </div>
-
-    <div class="dpad">
-      <button type="button" class="up" id="btn-up">▲</button>
-      <button type="button" class="left" id="btn-left">◀</button>
-      <button type="button" class="down" id="btn-down">▼</button>
-      <button type="button" class="right" id="btn-right">▶</button>
+    <div class="controls-row">
+      <div class="dpad">
+        <button type="button" class="up" id="btn-up">▲</button>
+        <button type="button" class="left" id="btn-left">◀</button>
+        <button type="button" class="down" id="btn-down">▼</button>
+        <button type="button" class="right" id="btn-right">▶</button>
+      </div>
+      <button type="button" id="btn-enter">ENTER</button>
     </div>
   </div>
 
@@ -1110,7 +1109,6 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-  // 타이틀에서 엔터 눌렀을 때 경쾌하고 반짝이는 "챠라랑~!" 글리산도 + 벨 화음
   function playCheerfulStartSound() {{
     try {{
       if (!audioCtx) return;
@@ -1756,7 +1754,6 @@ game_html = f"""
     ctx.fillRect(cx - Math.floor(s / 2), cy - Math.floor(s / 2), s, s);
   }}
 
-  // Canvas 실시간 수평 글리치 슬라이스 효과 (눈부신 흰색 플래시 없이 프레임 찢어짐만 적용)
   function applyCanvasGlitchPass(isExtreme) {{
     const triggerChance = isExtreme ? 0.30 : 0.035;
     if (Math.random() > triggerChance) return;
@@ -1928,6 +1925,11 @@ game_html = f"""
   document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
   document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
   document.getElementById('btn-right').addEventListener('click', () => handleMove(1, 0));
+  document.getElementById('btn-enter').addEventListener('click', () => {{
+    if (gameState === 'MENU') {{
+      startGame();
+    }}
+  }});
   document.body.addEventListener('click', claimKeyboardFocus);
 
   window.addEventListener('keydown', handleGlobalKeydown);
@@ -1949,4 +1951,4 @@ game_html = f"""
 </html>
 """
 
-components.html(game_html, height=660, scrolling=False)
+components.html(game_html, height=670, scrolling=False)
