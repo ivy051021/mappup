@@ -37,16 +37,6 @@ crack_b64 = get_base64_image([
     "image_4f1908.png"
 ])
 
-winbar_color_b64 = get_base64_image([
-    "창.png",
-    "창.jpg"
-])
-
-winbar_bw_b64 = get_base64_image([
-    "창흑백.png",
-    "창흑백.jpg"
-])
-
 st.markdown("""
     <style>
         .stApp {
@@ -58,7 +48,7 @@ st.markdown("""
             display: none !important;
         }
         .block-container {
-            padding-top: 0.8rem !important;
+            padding-top: 1rem !important;
             padding-bottom: 0rem !important;
             max-width: 680px !important;
         }
@@ -117,72 +107,135 @@ game_html = f"""
   }}
 
   /* =========================================================
-     상단 윈도우 타이틀바 (창.png / 창흑백.png)
+     상단 레트로 윈도우 창 바 (타이틀: 컬러 버전 / 게임 시작 이후: 흑백 버전)
      ========================================================= */
+  #window-frame {{
+    width: 100%;
+    border: 3px solid #2b2d6e;
+    border-radius: 6px 6px 0 0;
+    background-color: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(180, 70, 110, 0.18);
+    transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
+  }}
+
+  body.dark-mode #window-frame {{
+    border: 3px solid #ffffff;
+    border-radius: 0;
+    background-color: #000000;
+    box-shadow: none;
+  }}
+
+  /* 컬러 버전 타이틀바 (첨부 이미지 스타일) */
   #window-titlebar {{
     width: 100%;
-    height: 36px;
+    height: 30px;
+    background: linear-gradient(90deg, #ff9ebb 0%, #ffc8dd 55%, #fff1a8 100%);
+    border-bottom: 3px solid #2b2d6e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    transition: background 0.45s ease, border-color 0.45s ease;
     position: relative;
     z-index: 80;
-    overflow: hidden;
+  }}
+
+  /* 게임 시작 이후 흑백 버전 타이틀바 */
+  body.dark-mode #window-titlebar {{
+    background: #141414;
+    border-bottom: 3px solid #ffffff;
+  }}
+
+  .win-title-left {{
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    gap: 6px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 12px;
+    color: #2b2d6e;
+    letter-spacing: 0.5px;
   }}
 
-  #winbar-img {{
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    display: block;
-  }}
-
-  /* 이미지 파일이 없는 환경을 위한 동일한 모양의 폴백 상단바 */
-  #winbar-fallback {{
-    width: 100%;
-    height: 100%;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 10px;
-    background: linear-gradient(180deg, #ff99b8 0%, #ff739e 50%, #e0527d 100%);
-    border-top: 2px solid #ffc2d4;
-    border-bottom: 2px solid #9e2b4e;
+  body.dark-mode .win-title-left {{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
     color: #ffffff;
-    font-size: 15px;
   }}
 
-  body.dark-mode #winbar-fallback {{
-    background: linear-gradient(180deg, #a6a6a6 0%, #808080 50%, #595959 100%);
-    border-top: 2px solid #cccccc;
-    border-bottom: 2px solid #333333;
-  }}
-
-  .winbar-btns {{
+  .win-controls {{
     display: flex;
+    align-items: center;
     gap: 5px;
   }}
-  .winbar-btns span {{
-    width: 19px;
-    height: 19px;
-    display: inline-block;
-    border: 1px solid rgba(0, 0, 0, 0.35);
-  }}
-  .wb-blue {{ background: #4d94ff; }}
-  .wb-yellow {{ background: #fff2b2; }}
-  .wb-red {{ background: #ff4d6d; }}
-  body.dark-mode .wb-blue {{ background: #8c8c8c; }}
-  body.dark-mode .wb-yellow {{ background: #e0e0e0; }}
-  body.dark-mode .wb-red {{ background: #595959; }}
 
-  /* 상단 창 아래의 게임 전체 영역 */
+  .win-btn {{
+    width: 20px;
+    height: 18px;
+    border: 2px solid #2b2d6e;
+    background-color: #fff6cc;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }}
+
+  .win-btn.close-btn {{
+    background-color: #ff7aa2;
+  }}
+
+  .win-btn svg {{
+    width: 10px;
+    height: 10px;
+    stroke: #2b2d6e;
+    stroke-width: 2.3;
+    fill: none;
+  }}
+
+  /* 게임 시작 이후 흑백 버튼 스타일 */
+  body.dark-mode .win-btn {{
+    border: 2px solid #ffffff;
+    background-color: #000000;
+    border-radius: 0;
+  }}
+
+  body.dark-mode .win-btn.close-btn {{
+    background-color: #222222;
+  }}
+
+  body.dark-mode .win-btn svg {{
+    stroke: #ffffff;
+  }}
+
+  body.dark-mode .win-btn:hover {{
+    background-color: #ffffff;
+  }}
+
+  body.dark-mode .win-btn:hover svg {{
+    stroke: #000000;
+  }}
+
+  /* 창 바 아래 실제 게임/타이틀 본문 영역 */
   #stage-area {{
     position: relative;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 0 10px 10px 10px;
+    background-color: #ffffff;
+    transition: background-color 0.45s ease;
+  }}
+
+  body.menu-mode #stage-area {{
+    padding: 0;
+  }}
+
+  body.dark-mode #stage-area {{
+    background-color: #000000;
   }}
 
   body.menu-mode #hud,
@@ -200,7 +253,7 @@ game_html = f"""
     font-size: 11px;
     letter-spacing: 1px;
     border-bottom: 3px solid #222222;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     transition: border-color 0.45s ease, color 0.45s ease;
     z-index: 40;
   }}
@@ -243,8 +296,8 @@ game_html = f"""
   #game-container {{
     position: relative;
     width: 100%;
-    height: 452px;
-    border: 4px solid #222222;
+    height: 448px;
+    border: 3px solid #222222;
     background-color: #ffffff;
     overflow: hidden;
     transition: border-color 0.45s ease, background-color 0.45s ease;
@@ -255,7 +308,7 @@ game_html = f"""
   }}
 
   body.dark-mode #game-container {{
-    border: 4px solid #ffffff;
+    border: 3px solid #ffffff;
     background-color: #000000;
   }}
 
@@ -267,25 +320,74 @@ game_html = f"""
   }}
 
   /* =========================================================
-     Stage 4 전용 RGB 색수차 글리치 (툭툭 튀는 움직임 없이 RGB 색상 분리만 부드럽게 일렁임)
+     Stage 4 전용 RGB 색수차 글리치 (화면 툭툭 튕김/위치 이동 없이 RGB 채널만 어긋남)
      ========================================================= */
-  #stage-area.stage4-rgb-glitch {{
-    animation: smoothRgbWave 3.2s ease-in-out infinite;
+  #game-container.rgb-glitch-stage4 {{
+    animation: rgbChromaticAberration 1.4s infinite;
   }}
 
-  @keyframes smoothRgbWave {{
+  @keyframes rgbChromaticAberration {{
     0%, 100% {{
-      filter: drop-shadow(2.5px 0 0 rgba(255, 25, 55, 0.72))
-              drop-shadow(-2.5px 0 0 rgba(0, 235, 255, 0.72));
+      filter:
+        drop-shadow(2px 0 0 rgba(255, 0, 55, 0.72))
+        drop-shadow(-2px 0 0 rgba(0, 240, 255, 0.72));
     }}
-    33% {{
-      filter: drop-shadow(-3.5px 1px 0 rgba(255, 25, 55, 0.82))
-              drop-shadow(3.5px -1px 0 rgba(30, 255, 130, 0.75));
+    22% {{
+      filter:
+        drop-shadow(4px 0 0 rgba(255, 0, 55, 0.88))
+        drop-shadow(-4px 0 0 rgba(0, 240, 255, 0.88));
     }}
-    66% {{
-      filter: drop-shadow(3px -1px 0 rgba(255, 30, 70, 0.78))
-              drop-shadow(-3px 1px 0 rgba(0, 210, 255, 0.82));
+    24% {{
+      filter:
+        drop-shadow(-3px 0 0 rgba(255, 0, 55, 0.82))
+        drop-shadow(3px 0 0 rgba(0, 240, 255, 0.82));
     }}
+    26% {{
+      filter:
+        drop-shadow(1.5px 0 0 rgba(255, 0, 55, 0.65))
+        drop-shadow(-1.5px 0 0 rgba(0, 240, 255, 0.65));
+    }}
+    63% {{
+      filter:
+        drop-shadow(-5px 0 0 rgba(255, 0, 60, 0.92))
+        drop-shadow(5px 0 0 rgba(0, 245, 255, 0.92));
+    }}
+    65% {{
+      filter:
+        drop-shadow(4px 0 0 rgba(255, 0, 60, 0.85))
+        drop-shadow(-4px 0 0 rgba(0, 245, 255, 0.85));
+    }}
+    67% {{
+      filter:
+        drop-shadow(2px 0 0 rgba(255, 0, 55, 0.7))
+        drop-shadow(-2px 0 0 rgba(0, 240, 255, 0.7));
+    }}
+  }}
+
+  /* Stage 4 Canvas 위 미세한 RGB 가로 색분리 스캔 밴드 (위치 튕김 없음) */
+  #rgb-glitch-overlay {{
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 34;
+    display: none;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(255, 0, 60, 0.06) 0px,
+      rgba(255, 0, 60, 0.06) 2px,
+      rgba(0, 245, 255, 0.06) 2px,
+      rgba(0, 245, 255, 0.06) 4px,
+      transparent 4px,
+      transparent 16px
+    );
+    mix-blend-mode: screen;
+    animation: rgbColorPulse 0.9s ease-in-out infinite alternate;
+  }}
+
+  @keyframes rgbColorPulse {{
+    0%   {{ opacity: 0.45; }}
+    100% {{ opacity: 0.95; }}
   }}
 
   .horror-vignette {{
@@ -299,7 +401,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 타이틀 화면 (상단 창 아래 HUD~상태바까지 전체 포함)
+     1. 타이틀 화면 (창 타이틀바 아래 전체 영역을 채움)
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -313,7 +415,6 @@ game_html = f"""
     z-index: 60;
     overflow: hidden;
     cursor: default;
-    box-shadow: 0 12px 30px rgba(255, 143, 171, 0.22);
   }}
 
   #title-photo-bg {{
@@ -424,7 +525,7 @@ game_html = f"""
 
   #press-enter-prompt {{
     position: absolute;
-    bottom: 52px;
+    bottom: 48px;
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -618,8 +719,8 @@ game_html = f"""
 
   #status-bar {{
     width: 100%;
-    margin-top: 10px;
-    padding-bottom: 4px;
+    margin-top: 8px;
+    padding: 2px 4px;
     font-size: 10px;
     color: #555555;
     display: flex;
@@ -635,7 +736,7 @@ game_html = f"""
      4. 모바일 터치 컨트롤 (방향키 + ENTER 버튼)
      ========================================================= */
   .controls-row {{
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -644,8 +745,8 @@ game_html = f"""
 
   .dpad {{
     display: grid;
-    grid-template-columns: repeat(3, 44px);
-    grid-template-rows: repeat(2, 44px);
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 46px);
     gap: 6px;
   }}
 
@@ -668,7 +769,7 @@ game_html = f"""
   }}
 
   #btn-enter {{
-    height: 44px;
+    height: 46px;
     padding: 0 16px;
     font-size: 11px;
     letter-spacing: 1px;
@@ -703,90 +804,101 @@ game_html = f"""
 <body class="menu-mode" tabindex="0">
 
   <div id="wrapper">
-    <!-- 최상단 윈도우 타이틀바 (타이틀: 컬러 창.png / 게임 시작 후: 흑백 창흑백.png) -->
-    <div id="window-titlebar">
-      <img id="winbar-img" src="" alt="Window Bar"/>
-      <div id="winbar-fallback">
-        <span>☞ 🖐 ☠ 👎 ❄ 👇 ☜ ❄ ☜ ✌ ☀</span>
-        <div class="winbar-btns">
-          <span class="wb-blue"></span>
-          <span class="wb-yellow"></span>
-          <span class="wb-red"></span>
+    <!-- 상단 창 타이틀바가 포함된 전체 윈도우 프레임 -->
+    <div id="window-frame">
+      <div id="window-titlebar">
+        <div class="win-title-left">
+          <span>🐾 Map-Pup's Quest!</span>
+        </div>
+        <div class="win-controls">
+          <!-- 최소화 버튼 -->
+          <button type="button" class="win-btn" title="Minimize" tabindex="-1">
+            <svg viewBox="0 0 12 12"><line x1="2" y1="9" x2="10" y2="9"/></svg>
+          </button>
+          <!-- 최대화 버튼 -->
+          <button type="button" class="win-btn" title="Maximize" tabindex="-1">
+            <svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg>
+          </button>
+          <!-- 닫기/리셋 버튼 -->
+          <button type="button" class="win-btn close-btn" id="win-close-btn" title="Reset Stage" tabindex="-1">
+            <svg viewBox="0 0 12 12"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>
+          </button>
         </div>
       </div>
-    </div>
 
-    <div id="stage-area">
-      <div id="hud">
-        <span id="stage-display">STAGE 1/4</span>
-        <span id="phase-display">READY</span>
-        <span id="timer-display">TIME: --</span>
-      </div>
-
-      <div id="game-container">
-        <canvas id="gameCanvas" width="552" height="444"></canvas>
-        <div class="horror-vignette" id="vignette"></div>
-
-        <!-- 한국 위성 지도 전체 배경 레이어 -->
-        <div id="reality-full-layer">
-          <div id="korea-satellite-map"></div>
+      <div id="stage-area">
+        <div id="hud">
+          <span id="stage-display">STAGE 1/4</span>
+          <span id="phase-display">READY</span>
+          <span id="timer-display">TIME: --</span>
         </div>
 
-        <!-- ① 평소(CLOSED) 상태의 긴 실금 (균열긴거.png) -->
-        <img id="crack-closed-el" src="" alt=""/>
+        <div id="game-container">
+          <canvas id="gameCanvas" width="534" height="442"></canvas>
+          <div id="rgb-glitch-overlay"></div>
+          <div class="horror-vignette" id="vignette"></div>
 
-        <!-- ② 호버(HOVER) 상태의 균열 경계선 (균열긴거.png) -->
-        <img id="crack-hover-edge-el" src="" alt=""/>
-
-        <!-- 모서리 커서 감지 히트박스 -->
-        <div id="reality-tear-hitbox"></div>
-
-        <!-- 스테이지 통과 축하 배너 -->
-        <div id="clear-banner">
-          <h2 id="clear-title">STAGE CLEAR!<br>CONGRATULATIONS!</h2>
-          <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
-        </div>
-
-        <!-- 게임 시작 시 경쾌한 효과음을 듣기 위한 짧은 로딩 화면 -->
-        <div id="loading-overlay">
-          <div id="loading-label">LOADING...</div>
-          <div class="loading-bar-frame">
-            <div id="loading-bar-fill"></div>
+          <!-- 한국 위성 지도 전체 배경 레이어 -->
+          <div id="reality-full-layer">
+            <div id="korea-satellite-map"></div>
           </div>
-        </div>
-      </div>
 
-      <div id="status-bar">
-        <span id="hint-text">STEP: 0 / 0</span>
-        <span>ESC: RESET</span>
-      </div>
+          <!-- ① 평소(CLOSED) 상태의 긴 실금 (균열긴거.png) -->
+          <img id="crack-closed-el" src="" alt=""/>
 
-      <!-- 타이틀 화면: 상단 창 바로 아래부터 HUD와 하단 상태바까지 모두 포함한 전체 크기 -->
-      <div id="title-screen">
-        <img id="title-photo-bg" src="" alt="Map-Pup's Quest Background"/>
+          <!-- ② 호버(HOVER) 상태의 균열 경계선 (균열긴거.png) -->
+          <img id="crack-hover-edge-el" src="" alt=""/>
 
-        <div id="title-vector-bg">
-          <svg class="torn-paper-edge-top" viewBox="0 0 300 36" preserveAspectRatio="none">
-            <path d="M0,0 L300,0 L300,26 L282,22 L265,27 L245,20 L225,25 L205,19 L185,24 L165,18 L145,23 L125,17 L105,21 L85,15 L65,20 L45,14 L25,18 L10,12 L0,15 Z" fill="#ffffff"/>
-          </svg>
-          <svg class="torn-paper-edge-bottom" viewBox="0 0 560 76" preserveAspectRatio="none">
-            <path d="M0,12 L22,18 L45,14 L68,22 L92,19 L115,27 L140,24 L165,33 L190,29 L215,38 L242,35 L268,44 L295,41 L322,49 L350,46 L378,54 L405,50 L432,57 L460,53 L490,59 L525,55 L560,60 L560,76 L0,76 Z" fill="#ffffff"/>
-          </svg>
-        </div>
+          <!-- 모서리 커서 감지 히트박스 -->
+          <div id="reality-tear-hitbox"></div>
 
-        <div class="sparkle" style="top: 16%; left: 22%; animation-delay: 0s;"></div>
-        <div class="sparkle" style="top: 22%; left: 78%; animation-delay: 0.5s;"></div>
-        <div class="sparkle" style="top: 68%; left: 18%; animation-delay: 0.9s;"></div>
-        <div class="sparkle" style="top: 65%; left: 82%; animation-delay: 0.3s;"></div>
+          <!-- 스테이지 통과 축하 배너 -->
+          <div id="clear-banner">
+            <h2 id="clear-title">STAGE CLEAR!<br>CONGRATULATIONS!</h2>
+            <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
+          </div>
 
-        <div class="logo-area" id="vector-logo-box">
-          <div class="flash-vector-logo">
-            <div class="top-line">♪Map-Pup's</div>
-            <div class="sub-line">♥Quest!</div>
+          <!-- 게임 시작 시 경쾌한 효과음을 듣기 위한 짧은 로딩 화면 -->
+          <div id="loading-overlay">
+            <div id="loading-label">LOADING...</div>
+            <div class="loading-bar-frame">
+              <div id="loading-bar-fill"></div>
+            </div>
           </div>
         </div>
 
-        <div id="press-enter-prompt">PRESS ENTER TO START</div>
+        <div id="status-bar">
+          <span id="hint-text">STEP: 0 / 0</span>
+          <span>ESC: RESET</span>
+        </div>
+
+        <!-- 타이틀 화면: 창 타이틀바 아래 HUD~상태바까지 전부 포함한 전체 영역 -->
+        <div id="title-screen">
+          <img id="title-photo-bg" src="" alt="Map-Pup's Quest Background"/>
+
+          <div id="title-vector-bg">
+            <svg class="torn-paper-edge-top" viewBox="0 0 300 36" preserveAspectRatio="none">
+              <path d="M0,0 L300,0 L300,26 L282,22 L265,27 L245,20 L225,25 L205,19 L185,24 L165,18 L145,23 L125,17 L105,21 L85,15 L65,20 L45,14 L25,18 L10,12 L0,15 Z" fill="#ffffff"/>
+            </svg>
+            <svg class="torn-paper-edge-bottom" viewBox="0 0 560 76" preserveAspectRatio="none">
+              <path d="M0,12 L22,18 L45,14 L68,22 L92,19 L115,27 L140,24 L165,33 L190,29 L215,38 L242,35 L268,44 L295,41 L322,49 L350,46 L378,54 L405,50 L432,57 L460,53 L490,59 L525,55 L560,60 L560,76 L0,76 Z" fill="#ffffff"/>
+            </svg>
+          </div>
+
+          <div class="sparkle" style="top: 16%; left: 22%; animation-delay: 0s;"></div>
+          <div class="sparkle" style="top: 22%; left: 78%; animation-delay: 0.5s;"></div>
+          <div class="sparkle" style="top: 68%; left: 18%; animation-delay: 0.9s;"></div>
+          <div class="sparkle" style="top: 65%; left: 82%; animation-delay: 0.3s;"></div>
+
+          <div class="logo-area" id="vector-logo-box">
+            <div class="flash-vector-logo">
+              <div class="top-line">♪Map-Pup's</div>
+              <div class="sub-line">♥Quest!</div>
+            </div>
+          </div>
+
+          <div id="press-enter-prompt">PRESS ENTER TO START</div>
+        </div>
       </div>
     </div>
 
@@ -821,9 +933,6 @@ game_html = f"""
 (function() {{
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const winbarImg = document.getElementById('winbar-img');
-  const winbarFallback = document.getElementById('winbar-fallback');
-  const stageArea = document.getElementById('stage-area');
   const titleScreen = document.getElementById('title-screen');
   const loadingOverlay = document.getElementById('loading-overlay');
   const loadingBarFill = document.getElementById('loading-bar-fill');
@@ -836,6 +945,7 @@ game_html = f"""
   const crashScreen = document.getElementById('crash-screen');
   const crashTextEl = document.getElementById('crash-text');
   const gameContainer = document.getElementById('game-container');
+  const rgbGlitchOverlay = document.getElementById('rgb-glitch-overlay');
   const realityFullLayer = document.getElementById('reality-full-layer');
   const crackClosedEl = document.getElementById('crack-closed-el');
   const crackHoverEdgeEl = document.getElementById('crack-hover-edge-el');
@@ -844,39 +954,6 @@ game_html = f"""
   const clearTitle = document.getElementById('clear-title');
   const clearSub = document.getElementById('clear-sub');
   const whiteoutEnding = document.getElementById('whiteout-ending');
-
-  // 상단 창 이미지 (창.png / 창흑백.png) 관리
-  const winbarColorB64 = "{winbar_color_b64}";
-  const winbarBwB64 = "{winbar_bw_b64}";
-
-  function updateWindowBarTheme(isDark) {{
-    if (isDark) {{
-      if (winbarBwB64) {{
-        winbarImg.src = `data:image/png;base64,${{winbarBwB64}}`;
-        winbarImg.style.filter = 'none';
-        winbarImg.style.display = 'block';
-        winbarFallback.style.display = 'none';
-      }} else if (winbarColorB64) {{
-        winbarImg.src = `data:image/png;base64,${{winbarColorB64}}`;
-        winbarImg.style.filter = 'grayscale(100%)';
-        winbarImg.style.display = 'block';
-        winbarFallback.style.display = 'none';
-      }} else {{
-        winbarImg.style.display = 'none';
-        winbarFallback.style.display = 'flex';
-      }}
-    }} else {{
-      if (winbarColorB64) {{
-        winbarImg.src = `data:image/png;base64,${{winbarColorB64}}`;
-        winbarImg.style.filter = 'none';
-        winbarImg.style.display = 'block';
-        winbarFallback.style.display = 'none';
-      }} else {{
-        winbarImg.style.display = 'none';
-        winbarFallback.style.display = 'flex';
-      }}
-    }}
-  }}
 
   // 1. 타이틀 배경 이미지 적용
   const titleBgB64 = "{title_bg_b64}";
@@ -949,15 +1026,15 @@ game_html = f"""
   const TEAR_CORNERS = {{
     1: {{
       hitbox:    {{ top: '0px', right: '0px', left: 'auto', bottom: 'auto' }},
-      closedPos: {{ left: '390px', top: '42px', width: '190px', transform: 'rotate(39deg)' }},
-      hoverPos:  {{ left: '352px', top: '53px', width: '240px', transform: 'rotate(39.1deg)' }},
+      closedPos: {{ left: '372px', top: '42px', width: '190px', transform: 'rotate(39deg)' }},
+      hoverPos:  {{ left: '334px', top: '53px', width: '240px', transform: 'rotate(39.1deg)' }},
       hoverClip: 'polygon(71% 0%, 100% 0%, 100% 28.8%, 92% 22%, 85% 15%, 78% 8%)',
       peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     2: {{
       hitbox:    {{ bottom: '0px', left: '0px', top: 'auto', right: 'auto' }},
-      closedPos: {{ left: '-28px', top: '387px', width: '190px', transform: 'rotate(39deg)' }},
-      hoverPos:  {{ left: '-40px', top: '367px', width: '240px', transform: 'rotate(39.1deg)' }},
+      closedPos: {{ left: '-28px', top: '382px', width: '190px', transform: 'rotate(39deg)' }},
+      hoverPos:  {{ left: '-40px', top: '362px', width: '240px', transform: 'rotate(39.1deg)' }},
       hoverClip: 'polygon(0% 71.2%, 8% 78%, 15% 85%, 22% 92%, 29% 100%, 0% 100%)',
       peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
@@ -970,8 +1047,8 @@ game_html = f"""
     }},
     4: {{
       hitbox:    {{ bottom: '0px', right: '0px', top: 'auto', left: 'auto' }},
-      closedPos: {{ left: '390px', top: '387px', width: '190px', transform: 'rotate(-39deg)' }},
-      hoverPos:  {{ left: '352px', top: '367px', width: '240px', transform: 'rotate(-39.1deg)' }},
+      closedPos: {{ left: '372px', top: '382px', width: '190px', transform: 'rotate(-39deg)' }},
+      hoverPos:  {{ left: '334px', top: '362px', width: '240px', transform: 'rotate(-39.1deg)' }},
       hoverClip: 'polygon(78% 92%, 85% 85%, 92% 78%, 100% 71.2%, 100% 100%, 71% 100%)',
       peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }}
@@ -1074,7 +1151,6 @@ game_html = f"""
     }} else {{
       document.body.classList.remove('dark-mode');
     }}
-    updateWindowBarTheme(isDark);
     try {{
       const parentApp = window.parent.document.querySelector('.stApp');
       if (parentApp) {{
@@ -1470,9 +1546,11 @@ game_html = f"""
 
     positionRealityTear(stage);
 
-    // Stage 4에서만 RGB 글리치 활성화 (Stage 1~3은 글리치·플리커 없음)
+    // Stage 4에서만 RGB 글리치 효과 적용 (Stage 1~3은 깔끔하게 유지)
+    gameContainer.classList.remove('rgb-glitch-stage4');
     if (cfg.extreme) {{
-      stageArea.classList.add('stage4-rgb-glitch');
+      gameContainer.classList.add('rgb-glitch-stage4');
+      rgbGlitchOverlay.style.display = 'block';
       hudEl.classList.add('horror-overflow');
       phaseDisplay.classList.add('horror-spill');
       vignette.style.boxShadow = 'inset 0 0 140px 60px #000000';
@@ -1480,7 +1558,7 @@ game_html = f"""
       gameContainer.style.borderColor = '#222222';
       startDryHorrorBGM();
     }} else {{
-      stageArea.classList.remove('stage4-rgb-glitch');
+      rgbGlitchOverlay.style.display = 'none';
       hudEl.classList.remove('horror-overflow');
       phaseDisplay.classList.remove('horror-spill');
       vignette.style.opacity = '0';
@@ -1582,7 +1660,8 @@ game_html = f"""
     timerDisplay.style.color = '';
     hudEl.classList.remove('horror-overflow');
     phaseDisplay.classList.remove('horror-spill');
-    stageArea.classList.remove('stage4-rgb-glitch');
+    gameContainer.classList.remove('rgb-glitch-stage4');
+    rgbGlitchOverlay.style.display = 'none';
 
     if (viaEasterEgg) {{
       playTone(880, 0.1, 'sine', 0.16);
@@ -1710,7 +1789,8 @@ game_html = f"""
     stopHorrorTyping();
     stopDryHorrorBGM();
     hideRealityTear();
-    stageArea.classList.remove('stage4-rgb-glitch');
+    gameContainer.classList.remove('rgb-glitch-stage4');
+    rgbGlitchOverlay.style.display = 'none';
 
     playHeavyThudCutoff();
 
@@ -1760,6 +1840,46 @@ game_html = f"""
     ctx.fillRect(cx - Math.floor(s / 2), cy - Math.floor(s / 2), s, s);
   }}
 
+  // Stage 4 전용 순수 RGB 색수차 패스 (좌표를 툭툭 튕기지 않고 R/C 잔상만 겹침)
+  function applyStage4RgbGlitchPass(isExtreme) {{
+    if (!isExtreme) return;
+
+    const offset = 2.5 + Math.sin(performance.now() * 0.015) * 1.8;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Red 채널 잔상
+    ctx.fillStyle = 'rgba(255, 0, 55, 0.22)';
+    if (gameState === 'REVEAL' && revealedCount > 0) {{
+      const cfg = STAGE_CONFIG[4];
+      const cellW = canvas.width / cfg.grid;
+      const cellH = canvas.height / cfg.grid;
+      ctx.strokeStyle = 'rgba(255, 0, 55, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < revealedCount; i++) {{
+        const px = path[i].x * cellW + cellW / 2 + offset;
+        const py = path[i].y * cellH + cellH / 2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }}
+      ctx.stroke();
+
+      // Cyan 채널 잔상
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.55)';
+      ctx.beginPath();
+      for (let i = 0; i < revealedCount; i++) {{
+        const px = path[i].x * cellW + cellW / 2 - offset;
+        const py = path[i].y * cellH + cellH / 2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }}
+      ctx.stroke();
+    }}
+
+    ctx.restore();
+  }}
+
   function render() {{
     if (gameState === 'MENU') {{
       ctx.fillStyle = '#ffffff';
@@ -1781,9 +1901,6 @@ game_html = f"""
     const cellH = canvas.height / cfg.grid;
     const cellSize = Math.min(cellW, cellH);
 
-    // Stage 4에서만 경로 선에 부드러운 RGB 색수차 분리 잔상 추가 (위치 튐 없음)
-    const rgbWave = cfg.extreme ? Math.sin(performance.now() * 0.004) * 2.4 : 0;
-
     if (!cfg.extreme) {{
       ctx.fillStyle = '#333333';
       for (let x = 0; x < cfg.grid; x++) {{
@@ -1794,36 +1911,158 @@ game_html = f"""
     }}
 
     if (gameState === 'REVEAL' && revealedCount > 0) {{
-      if (cfg.extreme) {{
-        // Red 채널 잔상
-        ctx.strokeStyle = 'rgba(255, 40, 70, 0.55)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        for (let i = 0; i < revealedCount; i++) {{
-          const px = path[i].x * cellW + cellW / 2 + rgbWave;
-          const py = path[i].y * cellH + cellH / 2;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }}
-        ctx.stroke();
-
-        // Cyan(GB) 채널 잔상
-        ctx.strokeStyle = 'rgba(0, 235, 255, 0.55)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        for (let i = 0; i < revealedCount; i++) {{
-          const px = path[i].x * cellW + cellW / 2 - rgbWave;
-          const py = path[i].y * cellH + cellH / 2;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }}
-        ctx.stroke();
-      }}
-
-      ctx.strokeStyle = cfg.extreme ? '#7a7a7a' : '#ffffff';
+      ctx.strokeStyle = cfg.extreme ? '#6e6e6e' : '#ffffff';
       ctx.lineWidth = cfg.extreme ? 1.8 : 5;
       ctx.lineCap = 'square';
       ctx.beginPath();
 
       for (let i = 0; i < revealedCount; i++) {{
-        const px = path[i].x * cellW + cellW /
+        const px = path[i].x * cellW + cellW / 2;
+        const py = path[i].y * cellH + cellH / 2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }}
+      ctx.stroke();
+
+      if (cfg.extreme && fakePaths.length > 0 && revealedCount > 4) {{
+        ctx.strokeStyle = '#353535';
+        ctx.lineWidth = 1.6;
+        fakePaths.forEach(fp => {{
+          ctx.beginPath();
+          ctx.moveTo(fp[0].x * cellW + cellW / 2, fp[0].y * cellH + cellH / 2);
+          ctx.lineTo(fp[1].x * cellW + cellW / 2, fp[1].y * cellH + cellH / 2);
+          ctx.lineTo(fp[2].x * cellW + cellW / 2, fp[2].y * cellH + cellH / 2);
+          ctx.stroke();
+        }});
+      }}
+
+      const tip = path[revealedCount - 1];
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(
+        tip.x * cellW + cellW / 2 - 4,
+        tip.y * cellH + cellH / 2 - 4,
+        8, 8
+      );
+
+      if (revealedCount === path.length && !cfg.extreme) {{
+        const end = path[path.length - 1];
+        const ex = end.x * cellW + cellW / 2;
+        const ey = end.y * cellH + cellH / 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ex - 8, ey - 8); ctx.lineTo(ex + 8, ey + 8);
+        ctx.moveTo(ex + 8, ey - 8); ctx.lineTo(ex - 8, ey + 8);
+        ctx.stroke();
+      }}
+    }}
+
+    const pCx = playerPos.x * cellW + cellW / 2;
+    const pCy = playerPos.y * cellH + cellH / 2;
+
+    if (gameState === 'REVEAL') {{
+      drawMapPin(pCx, pCy, cellSize);
+    }} else if (gameState === 'PLAY') {{
+      if (!cfg.hidePlayer) {{
+        if (playerStepIndex > 0) {{
+          ctx.strokeStyle = '#444444';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i <= playerStepIndex; i++) {{
+            const tx = path[i].x * cellW + cellW / 2;
+            const ty = path[i].y * cellH + cellH / 2;
+            if (i === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          }}
+          ctx.stroke();
+        }}
+        drawMapPin(pCx, pCy, cellSize);
+      }}
+    }} else if (gameState === 'TRANSITION') {{
+      ctx.strokeStyle = '#666666';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      path.forEach((pt, idx) => {{
+        const x = pt.x * cellW + cellW / 2;
+        const y = pt.y * cellH + cellH / 2;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }});
+      ctx.stroke();
+      drawMapPin(pCx, pCy, cellSize);
+    }}
+
+    applyStage4RgbGlitchPass(cfg.extreme);
+
+    requestAnimationFrame(render);
+  }}
+
+  function claimKeyboardFocus() {{
+    try {{
+      window.focus();
+      if (document.body) document.body.focus();
+    }} catch (e) {{}}
+  }}
+
+  function handleGlobalKeydown(e) {{
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {{
+      e.preventDefault();
+    }}
+    if (gameState === 'MENU' && (e.key === 'Enter' || e.key === ' ')) {{
+      e.preventDefault();
+      startGame();
+      return;
+    }}
+    switch (e.key) {{
+      case 'ArrowUp': case 'w': case 'W': handleMove(0, -1); break;
+      case 'ArrowDown': case 's': case 'S': handleMove(0, 1); break;
+      case 'ArrowLeft': case 'a': case 'A': handleMove(-1, 0); break;
+      case 'ArrowRight': case 'd': case 'D': handleMove(1, 0); break;
+      case 'Escape':
+        if (gameState !== 'MENU' && gameState !== 'OFF' && gameState !== 'LOADING') {{
+          setupStage(currentStage);
+        }}
+        break;
+    }}
+  }}
+
+  window.addEventListener('load', claimKeyboardFocus);
+  setTimeout(claimKeyboardFocus, 150);
+  setTimeout(claimKeyboardFocus, 500);
+
+  document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
+  document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
+  document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
+  document.getElementById('btn-right').addEventListener('click', () => handleMove(1, 0));
+  document.getElementById('btn-enter').addEventListener('click', () => {{
+    if (gameState === 'MENU') {{
+      startGame();
+    }}
+  }});
+  document.getElementById('win-close-btn').addEventListener('click', () => {{
+    if (gameState !== 'MENU' && gameState !== 'OFF' && gameState !== 'LOADING') {{
+      setupStage(currentStage);
+    }}
+  }});
+  document.body.addEventListener('click', claimKeyboardFocus);
+
+  window.addEventListener('keydown', handleGlobalKeydown);
+
+  try {{
+    if (window.parent && window.parent !== window) {{
+      if (window.parent.__mapPupKeyHandler) {{
+        window.parent.removeEventListener('keydown', window.parent.__mapPupKeyHandler);
+      }}
+      window.parent.__mapPupKeyHandler = handleGlobalKeydown;
+      window.parent.addEventListener('keydown', handleGlobalKeydown);
+    }}
+  }} catch (e) {{}}
+
+  requestAnimationFrame(render);
+}})();
+</script>
+</body>
+</html>
+"""
+
+components.html(game_html, height=690, scrolling=False)
