@@ -17,7 +17,6 @@ def get_base64_image(file_paths):
                 return base64.b64encode(f.read()).decode()
     return ""
 
-# GitHub 리포지토리에 업로드된 이미지 파일 로드
 title_bg_b64 = get_base64_image([
     "타이틀배경.png",
     "타이틀배경.jpg",
@@ -37,10 +36,12 @@ tear_b64 = get_base64_image([
     "tear.png"
 ])
 
-city_b64 = get_base64_image([
-    "ivana-cajina-4oHCnZx1umk-unsplash.jpg",
-    "city.jpg",
-    "city.png"
+# 만약 직접 넣은 한국 항공샷 파일이 있으면 우선 사용하고, 없으면 내장된 한국 도심 항공 사진 URL 자동 사용
+custom_korea_b64 = get_base64_image([
+    "korea_aerial.jpg",
+    "korea_aerial.png",
+    "한국항공샷.jpg",
+    "한국항공샷.png"
 ])
 
 st.markdown("""
@@ -177,7 +178,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 발랄한 플래시 게임풍 타이틀 화면
+     1. 발랄한 플래시 게임풍 타이틀 화면 (로고 2배 확대)
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -252,22 +253,24 @@ game_html = f"""
   }}
 
   @keyframes floatLogo {{
-    0%, 100% {{ transform: translateY(0px) rotate(-1.5deg); }}
-    50% {{ transform: translateY(-5px) rotate(1.5deg); }}
+    0%, 100% {{ transform: translateY(0px) rotate(-1.2deg); }}
+    50% {{ transform: translateY(-6px) rotate(1.2deg); }}
   }}
 
   .logo-area {{
     position: relative;
     z-index: 5;
     align-self: flex-start;
-    margin: 12px 0 0 18px;
+    margin: 4px 0 0 8px;
     animation: floatLogo 2.6s infinite ease-in-out;
-    filter: drop-shadow(0 6px 10px rgba(180, 60, 100, 0.25));
+    filter: drop-shadow(0 6px 12px rgba(180, 60, 100, 0.28));
+    pointer-events: none;
   }}
 
+  /* 기존 대비 2배 크기로 대폭 확대한 로고 */
   .logo-img {{
-    width: 345px;
-    max-height: 270px;
+    width: 470px;
+    max-height: 315px;
     object-fit: contain;
     mix-blend-mode: screen;
     border-radius: 16px;
@@ -276,44 +279,45 @@ game_html = f"""
   .flash-vector-logo {{
     font-family: 'Fredoka One', cursive, sans-serif;
     text-align: left;
-    line-height: 0.95;
+    line-height: 0.92;
+    margin: 14px 0 0 14px;
   }}
   .flash-vector-logo .top-line {{
-    font-size: 46px;
+    font-size: 68px;
     background: linear-gradient(180deg, #fff380 0%, #ff7eb3 65%, #ff4d88 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 2.5px #2b2d6e;
-    filter: drop-shadow(0 4px 0 #2b2d6e);
+    -webkit-text-stroke: 3px #2b2d6e;
+    filter: drop-shadow(0 5px 0 #2b2d6e);
   }}
   .flash-vector-logo .sub-line {{
-    font-size: 42px;
-    margin-left: 72px;
+    font-size: 62px;
+    margin-left: 95px;
     background: linear-gradient(180deg, #80f5ff 0%, #3b82f6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 2.5px #2b2d6e;
-    filter: drop-shadow(0 4px 0 #2b2d6e);
+    -webkit-text-stroke: 3px #2b2d6e;
+    filter: drop-shadow(0 5px 0 #2b2d6e);
   }}
 
   .menu-buttons {{
-    position: relative;
-    z-index: 6;
-    align-self: flex-end;
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    z-index: 8;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin: 0 28px 26px 0;
+    gap: 10px;
   }}
 
   .flash-btn {{
     position: relative;
-    width: 195px;
-    height: 52px;
+    width: 190px;
+    height: 48px;
     border-radius: 26px;
     border: 3.5px solid #2b2d6e;
     font-family: 'Fredoka One', cursive, sans-serif;
-    font-size: 22px;
+    font-size: 21px;
     letter-spacing: 1px;
     cursor: pointer;
     overflow: hidden;
@@ -363,44 +367,61 @@ game_html = f"""
   }}
 
   /* =========================================================
-     2. 실제 사진 기반 종이 찢어진 균열 & 현실 도시 풍경 이스터에그
+     2. 스케치 그대로의 3단계 현실 균열 연출 (① 실금 → ② 열림 → ③ 전체 벗겨짐)
      ========================================================= */
-  #reality-tear-zone {{
+  /* 화면 전체 크기로 고정된 현실 한국 항공 사진 레이어 */
+  #reality-full-layer {{
     position: absolute;
-    width: 112px;
-    height: 76px;
-    cursor: pointer;
-    z-index: 18;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 16;
     display: none;
-    overflow: hidden;
-    border-radius: 4px;
-    opacity: 0.34;
-    transform: scale(0.75);
-    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    -webkit-mask-image: radial-gradient(ellipse at center, #000 58%, transparent 96%);
-    mask-image: radial-gradient(ellipse at center, #000 58%, transparent 96%);
+    /* ① 기본 화면 상태: 모서리 구석에 아주 얇고 거친 지그재그 실금만 열려 있음 */
+    clip-path: polygon(
+      76% 0%, 81% 5%, 85% 3%, 89% 9%, 94% 8%, 97% 14%, 100% 17%,
+      100% 21%, 94% 17%, 91% 12%, 86% 11%, 82% 7%, 77% 5%, 73% 0%
+    );
+    transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
   }}
 
-  #reality-tear-zone:hover {{
-    opacity: 1 !important;
-    transform: scale(1.25) rotate(-2deg);
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.75));
-  }}
-
-  #reality-city-bg {{
+  /* 구석 클릭/호버 감지를 위한 히트박스 */
+  #reality-tear-hitbox {{
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    object-fit: cover;
-    z-index: 1;
+    width: 145px;
+    height: 115px;
+    cursor: pointer;
+    z-index: 19;
+    display: none;
   }}
 
-  #reality-tear-overlay {{
+  /* 실제 한국 도심 항공 사진 */
+  #reality-city-photo {{
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
     object-fit: cover;
-    z-index: 2;
+  }}
+
+  /* 찢어진 종이의 거친 하얀 단면 테두리 & 그림자 */
+  #torn-paper-rim {{
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 17;
+    pointer-events: none;
+    display: none;
+  }}
+
+  /* 찢어진 종이 사진(찢ㅇ겨진거.jpg) 텍스처 오버레이 */
+  #real-paper-texture {{
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
     mix-blend-mode: screen;
-    filter: contrast(1.15);
+    opacity: 0.55;
+    pointer-events: none;
   }}
 
   /* =========================================================
@@ -410,7 +431,7 @@ game_html = f"""
     display: none;
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.88);
     z-index: 25;
     flex-direction: column;
     align-items: center;
@@ -534,11 +555,25 @@ game_html = f"""
       <div class="scanlines"></div>
       <div class="horror-vignette" id="vignette"></div>
 
-      <!-- 실제 종이 찢어진 틈 + 현실 도시 교차로 사진 이스터에그 -->
-      <div id="reality-tear-zone">
-        <img id="reality-city-bg" src="" alt=""/>
-        <img id="reality-tear-overlay" src="" alt=""/>
+      <!-- ①~③ 현실 균열 & 한국 항공 사진 전체 레이어 -->
+      <div id="reality-full-layer">
+        <img id="reality-city-photo" src="" alt="Korea City Aerial"/>
+        <img id="real-paper-texture" src="" alt=""/>
       </div>
+
+      <!-- 거친 종이 찢어진 단면 SVG 테두리 (① 실금 / ② 열림 / ③ 벗겨짐 상태 연동) -->
+      <svg id="torn-paper-rim" viewBox="0 0 560 460" preserveAspectRatio="none">
+        <defs>
+          <filter id="tear-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.85"/>
+          </filter>
+        </defs>
+        <path id="torn-rim-path-1" d="" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linejoin="round" filter="url(#tear-shadow)"/>
+        <path id="torn-rim-path-2" d="" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round" filter="url(#tear-shadow)"/>
+      </svg>
+
+      <!-- 모서리 커서 감지 히트박스 -->
+      <div id="reality-tear-hitbox"></div>
 
       <!-- 스테이지 통과 축하 배너 -->
       <div id="clear-banner">
@@ -559,10 +594,10 @@ game_html = f"""
           </svg>
         </div>
 
-        <div class="sparkle" style="top: 14%; left: 58%; animation-delay: 0s;"></div>
-        <div class="sparkle" style="top: 26%; left: 82%; animation-delay: 0.5s;"></div>
-        <div class="sparkle" style="top: 62%; left: 18%; animation-delay: 0.9s;"></div>
-        <div class="sparkle" style="top: 44%; left: 48%; animation-delay: 0.3s;"></div>
+        <div class="sparkle" style="top: 14%; left: 68%; animation-delay: 0s;"></div>
+        <div class="sparkle" style="top: 26%; left: 86%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="top: 66%; left: 16%; animation-delay: 0.9s;"></div>
+        <div class="sparkle" style="top: 44%; left: 58%; animation-delay: 0.3s;"></div>
 
         <div class="logo-area" id="vector-logo-box">
           <div class="flash-vector-logo">
@@ -632,9 +667,13 @@ game_html = f"""
   const vignette = document.getElementById('vignette');
   const crashScreen = document.getElementById('crash-screen');
   const gameContainer = document.getElementById('game-container');
-  const realityTearZone = document.getElementById('reality-tear-zone');
-  const realityCityBg = document.getElementById('reality-city-bg');
-  const realityTearOverlay = document.getElementById('reality-tear-overlay');
+  const realityFullLayer = document.getElementById('reality-full-layer');
+  const realityCityPhoto = document.getElementById('reality-city-photo');
+  const realPaperTexture = document.getElementById('real-paper-texture');
+  const tornPaperRim = document.getElementById('torn-paper-rim');
+  const tornRimPath1 = document.getElementById('torn-rim-path-1');
+  const tornRimPath2 = document.getElementById('torn-rim-path-2');
+  const realityTearHitbox = document.getElementById('reality-tear-hitbox');
   const clearBanner = document.getElementById('clear-banner');
   const clearTitle = document.getElementById('clear-title');
   const clearSub = document.getElementById('clear-sub');
@@ -649,26 +688,177 @@ game_html = f"""
     document.getElementById('title-vector-bg').style.display = 'none';
   }}
 
-  // 2. 로고 이미지 (Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg) 적용
+  // 2. 2배 확대된 로고 이미지 적용
   const logoB64 = "{logo_b64}";
   if (logoB64) {{
     const logoBox = document.getElementById('vector-logo-box');
     logoBox.innerHTML = `<img src="data:image/jpeg;base64,${{logoB64}}" class="logo-img" alt="Map-Pup's Quest">`;
   }}
 
-  // 3. 균열 내부 현실 도시 교차로 사진 적용
-  const cityB64 = "{city_b64}";
-  if (cityB64) {{
-    realityCityBg.src = `data:image/jpeg;base64,${{cityB64}}`;
-  }} else {{
-    realityCityBg.src = 'https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=400&q=80';
-  }}
-
-  // 4. 실제 종이 찢김 텍스처 이미지 (찢ㅇ겨진거.jpg) 적용
+  // 3. 실제 종이 찢김 텍스처 이미지 (찢ㅇ겨진거.jpg) 적용
   const tearB64 = "{tear_b64}";
   if (tearB64) {{
-    realityTearOverlay.src = `data:image/jpeg;base64,${{tearB64}}`;
+    realPaperTexture.src = `data:image/jpeg;base64,${{tearB64}}`;
+  }} else {{
+    realPaperTexture.style.display = 'none';
   }}
+
+  // 4. 국내(한국 서울 도심/한강/교차로) 실제 항공 사진 URL 목록 (외부에서 자동 로드)
+  const customKoreaB64 = "{custom_korea_b64}";
+  const KOREA_AERIAL_PHOTOS = [
+    "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=85", // 서울 도심 고층 빌딩·도로 항공뷰
+    "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=85", // 서울 한강·교량·아파트 단지 항공뷰
+    "https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=900&q=85", // 서울 도심 야경·도로망 항공뷰
+    "https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&w=900&q=85"  // 한국 도심 교차로·고속도로 항공샷
+  ];
+
+  // =========================================================
+  // 스케치 그대로의 3단계 모서리 균열 데이터 (① 실금 → ② 열림 → ③ 전체 벗겨짐)
+  // =========================================================
+  const TEAR_CORNERS = {{
+    // Stage 1: 우측 상단 모서리 (스케치와 동일한 위치!)
+    1: {{
+      hitbox: {{ top: '0px', right: '0px', left: 'auto', bottom: 'auto' }},
+      // ① 기본 화면: 우측 상단 모서리에 종이가 찢어진 지그재그 실금
+      closedClip: 'polygon(74% 0%, 79% 5%, 83% 3%, 88% 9%, 92% 7%, 96% 14%, 100% 18%, 100% 21%, 94% 16%, 90% 11%, 85% 10%, 81% 6%, 76% 4%, 71% 0%)',
+      closedRim1: 'M 414,0 L 442,23 L 465,14 L 493,41 L 515,32 L 538,64 L 560,83',
+      closedRim2: 'M 398,0 L 426,18 L 454,28 L 476,46 L 504,51 L 526,74 L 560,97',
+      // ② 커서를 갖다 대면: 균열이 넓게 벌어지며 도시 항공 사진의 일부분이 보임
+      hoverClip: 'polygon(64% 0%, 70% 8%, 76% 6%, 81% 15%, 87% 13%, 92% 23%, 97% 22%, 100% 30%, 100% 37%, 92% 33%, 86% 35%, 80% 27%, 74% 28%, 68% 19%, 62% 17%, 58% 7%, 54% 0%)',
+      hoverRim1: 'M 358,0 L 392,37 L 426,28 L 454,69 L 487,60 L 515,106 L 543,101 L 560,138',
+      hoverRim2: 'M 302,0 L 325,32 L 347,78 L 381,87 L 414,129 L 448,124 L 482,161 L 515,152 L 560,170',
+      // ③ 클릭하면: 찢어진 종이가 대각선 전체로 벗겨지면서 도시 사진 전체가 드러남
+      peeledClip: 'polygon(0% 0%, 100% 0%, 100% 100%, 4% 100%, 2% 96%, 0% 93%)',
+      peeledRim1: 'M 0,428 L 11,442 L 22,460',
+      peeledRim2: ''
+    }},
+    // Stage 2: 좌측 하단 모서리
+    2: {{
+      hitbox: {{ bottom: '0px', left: '0px', top: 'auto', right: 'auto' }},
+      closedClip: 'polygon(0% 79%, 5% 83%, 9% 88%, 15% 91%, 19% 96%, 25% 100%, 21% 100%, 16% 97%, 11% 92%, 6% 89%, 2% 84%, 0% 82%)',
+      closedRim1: 'M 0,363 L 28,382 L 50,405 L 84,419 L 106,442 L 140,460',
+      closedRim2: 'M 0,377 L 11,386 L 34,409 L 62,423 L 90,446 L 118,460',
+      hoverClip: 'polygon(0% 64%, 7% 68%, 11% 75%, 18% 77%, 22% 85%, 30% 88%, 35% 95%, 42% 100%, 33% 100%, 26% 95%, 20% 94%, 14% 87%, 8% 85%, 3% 77%, 0% 74%)',
+      hoverRim1: 'M 0,294 L 39,313 L 62,345 L 101,354 L 123,391 L 168,405 L 196,437 L 235,460',
+      hoverRim2: 'M 0,340 L 17,354 L 45,391 L 78,400 L 112,432 L 146,437 L 185,460',
+      peeledClip: 'polygon(0% 0%, 96% 0%, 98% 4%, 100% 7%, 100% 100%, 0% 100%)',
+      peeledRim1: 'M 538,0 L 549,18 L 560,32',
+      peeledRim2: ''
+    }},
+    // Stage 3: 좌측 상단 모서리
+    3: {{
+      hitbox: {{ top: '0px', left: '0px', right: 'auto', bottom: 'auto' }},
+      closedClip: 'polygon(0% 18%, 5% 14%, 9% 9%, 15% 7%, 20% 3%, 26% 0%, 29% 0%, 23% 5%, 18% 9%, 12% 11%, 7% 16%, 0% 21%)',
+      closedRim1: 'M 0,83 L 28,64 L 50,41 L 84,32 L 112,14 L 146,0',
+      closedRim2: 'M 0,97 L 39,74 L 67,51 L 101,41 L 129,23 L 162,0',
+      hoverClip: 'polygon(0% 32%, 6% 26%, 12% 25%, 17% 17%, 24% 15%, 29% 7%, 36% 5%, 42% 0%, 48% 0%, 43% 9%, 36% 14%, 31% 22%, 23% 25%, 18% 33%, 10% 35%, 4% 41%, 0% 43%)',
+      hoverRim1: 'M 0,147 L 34,120 L 67,115 L 95,78 L 134,69 L 162,32 L 202,23 L 235,0',
+      hoverRim2: 'M 0,198 L 22,189 L 56,161 L 101,152 L 129,115 L 174,101 L 202,64 L 241,41 L 269,0',
+      peeledClip: 'polygon(0% 0%, 100% 0%, 100% 93%, 97% 96%, 95% 100%, 0% 100%)',
+      peeledRim1: 'M 560,428 L 543,442 L 532,460',
+      peeledRim2: ''
+    }},
+    // Stage 4: 우측 하단 모서리 (어둠 속에 숨겨진 탈출 균열)
+    4: {{
+      hitbox: {{ bottom: '0px', right: '0px', top: 'auto', left: 'auto' }},
+      closedClip: 'polygon(75% 100%, 80% 95%, 85% 93%, 90% 88%, 95% 85%, 100% 80%, 100% 83%, 96% 88%, 91% 91%, 86% 95%, 81% 97%, 78% 100%)',
+      closedRim1: 'M 420,460 L 448,437 L 476,428 L 504,405 L 532,391 L 560,368',
+      closedRim2: 'M 437,460 L 454,446 L 482,437 L 510,419 L 538,405 L 560,382',
+      hoverClip: 'polygon(60% 100%, 66% 93%, 72% 92%, 78% 84%, 84% 82%, 89% 74%, 95% 71%, 100% 64%, 100% 72%, 94% 78%, 89% 85%, 82% 88%, 77% 95%, 70% 97%, 65% 100%)',
+      hoverRim1: 'M 336,460 L 370,428 L 403,423 L 437,386 L 470,377 L 498,340 L 532,327 L 560,294',
+      hoverRim2: 'M 364,460 L 392,446 L 431,437 L 459,405 L 498,391 L 526,359 L 560,331',
+      peeledClip: 'polygon(5% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 7%, 3% 4%)',
+      peeledRim1: 'M 0,32 L 17,18 L 28,0',
+      peeledRim2: ''
+    }}
+  }};
+
+  let isTearPeeled = false;
+
+  function setTearVisualState(stage, state) {{
+    const data = TEAR_CORNERS[stage] || TEAR_CORNERS[1];
+    if (state === 'CLOSED') {{
+      realityFullLayer.style.clipPath = data.closedClip;
+      tornRimPath1.setAttribute('d', data.closedRim1);
+      tornRimPath2.setAttribute('d', data.closedRim2);
+      realityFullLayer.style.opacity = stage === 4 ? '0.45' : '0.75';
+      tornPaperRim.style.opacity = stage === 4 ? '0.35' : '0.65';
+    }} else if (state === 'HOVER') {{
+      realityFullLayer.style.clipPath = data.hoverClip;
+      tornRimPath1.setAttribute('d', data.hoverRim1);
+      tornRimPath2.setAttribute('d', data.hoverRim2);
+      realityFullLayer.style.opacity = '1';
+      tornPaperRim.style.opacity = '1';
+    }} else if (state === 'PEELED') {{
+      realityFullLayer.style.clipPath = data.peeledClip;
+      tornRimPath1.setAttribute('d', data.peeledRim1);
+      tornRimPath2.setAttribute('d', data.peeledRim2);
+      realityFullLayer.style.opacity = '1';
+      tornPaperRim.style.opacity = '1';
+    }}
+  }}
+
+  function positionRealityTear(stage) {{
+    isTearPeeled = false;
+    const data = TEAR_CORNERS[stage] || TEAR_CORNERS[1];
+    realityTearHitbox.style.top = data.hitbox.top;
+    realityTearHitbox.style.bottom = data.hitbox.bottom;
+    realityTearHitbox.style.left = data.hitbox.left;
+    realityTearHitbox.style.right = data.hitbox.right;
+
+    if (customKoreaB64) {{
+      realityCityPhoto.src = `data:image/jpeg;base64,${{customKoreaB64}}`;
+    }} else {{
+      realityCityPhoto.src = KOREA_AERIAL_PHOTOS[(stage - 1) % KOREA_AERIAL_PHOTOS.length];
+    }}
+
+    realityFullLayer.style.display = 'block';
+    tornPaperRim.style.display = 'block';
+    realityTearHitbox.style.display = 'block';
+    setTearVisualState(stage, 'CLOSED');
+  }}
+
+  function hideRealityTear() {{
+    realityFullLayer.style.display = 'none';
+    tornPaperRim.style.display = 'none';
+    realityTearHitbox.style.display = 'none';
+  }}
+
+  // ② 커서를 갖다 대면 균열이 열리며 한국 항공 사진의 일부분이 보임
+  realityTearHitbox.addEventListener('mouseenter', () => {{
+    if (!isTearPeeled && (gameState === 'REVEAL' || gameState === 'PLAY')) {{
+      playTone(320, 0.06, 'triangle', 0.07);
+      setTearVisualState(currentStage, 'HOVER');
+    }}
+  }});
+
+  realityTearHitbox.addEventListener('mouseleave', () => {{
+    if (!isTearPeeled && (gameState === 'REVEAL' || gameState === 'PLAY')) {{
+      setTearVisualState(currentStage, 'CLOSED');
+    }}
+  }});
+
+  // ③ 커서로 누르면 균열이 완전히 벗겨지면서 화면 전체가 한국 도시 항공 사진으로 전환
+  realityTearHitbox.addEventListener('click', (e) => {{
+    e.stopPropagation();
+    if (!isTearPeeled && (gameState === 'REVEAL' || gameState === 'PLAY')) {{
+      isTearPeeled = true;
+      realityTearHitbox.style.display = 'none';
+      clearInterval(timerInterval);
+      clearInterval(revealInterval);
+      stopDryHorrorBGM();
+
+      // 종이가 찢어지며 벗겨지는 효과음 + 전환
+      playTone(190, 0.09, 'sawtooth', 0.14);
+      setTimeout(() => playTone(660, 0.14, 'sine', 0.15), 90);
+      setTearVisualState(currentStage, 'PEELED');
+
+      // 도시 사진 전체를 감상할 수 있도록 0.9초 보여준 뒤 스테이지 클리어 배너 표시
+      setTimeout(() => {{
+        completeCurrentStage(true);
+      }}, 900);
+    }}
+  }});
 
   // 부모 Streamlit 페이지 배경색 및 iframe 내부 테마 동시 전환
   function setGlobalTheme(isDark) {{
@@ -764,13 +954,6 @@ game_html = f"""
     4: {{ grid: 15, minSteps: 42, revealMs: 75,  timeLimit: 18, hidePlayer: true,  extreme: true  }}
   }};
 
-  const TEAR_POSITIONS = {{
-    1: {{ top: '12px', right: '14px', left: 'auto', bottom: 'auto' }},
-    2: {{ bottom: '12px', left: '14px', top: 'auto', right: 'auto' }},
-    3: {{ top: '14px', left: '14px', right: 'auto', bottom: 'auto' }},
-    4: {{ bottom: '14px', right: '14px', top: 'auto', left: 'auto' }}
-  }};
-
   let currentStage = 1;
   let gameState = 'MENU';
   let path = [];
@@ -835,15 +1018,6 @@ game_html = f"""
     setupStage(currentStage);
   }}
 
-  function positionRealityTear(stage) {{
-    const pos = TEAR_POSITIONS[stage] || TEAR_POSITIONS[1];
-    realityTearZone.style.top = pos.top;
-    realityTearZone.style.bottom = pos.bottom;
-    realityTearZone.style.left = pos.left;
-    realityTearZone.style.right = pos.right;
-    realityTearZone.style.opacity = stage === 4 ? '0.24' : '0.38';
-  }}
-
   function setupStage(stage) {{
     clearInterval(timerInterval);
     clearInterval(revealInterval);
@@ -855,7 +1029,6 @@ game_html = f"""
     stageDisplay.style.color = cfg.extreme ? '#666666' : '#ffffff';
 
     positionRealityTear(stage);
-    realityTearZone.style.display = 'block';
 
     if (cfg.extreme) {{
       vignette.style.opacity = '1';
@@ -906,6 +1079,7 @@ game_html = f"""
   }}
 
   function startPlayPhase(stage) {{
+    if (isTearPeeled) return;
     const cfg = STAGE_CONFIG[stage];
     gameState = 'PLAY';
     phaseDisplay.innerText = cfg.extreme ? 'where is the way?' : 'GO!';
@@ -937,12 +1111,12 @@ game_html = f"""
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     stopDryHorrorBGM();
-    realityTearZone.style.display = 'none';
 
     if (viaEasterEgg) {{
       playTone(880, 0.1, 'sine', 0.16);
       setTimeout(() => playTone(1174.66, 0.18, 'sine', 0.16), 80);
     }} else {{
+      hideRealityTear();
       playClearFanfare();
     }}
 
@@ -954,6 +1128,7 @@ game_html = f"""
       clearBanner.style.display = 'flex';
 
       setTimeout(() => {{
+        hideRealityTear();
         clearBanner.style.display = 'none';
         currentStage++;
         setupStage(currentStage);
@@ -964,6 +1139,7 @@ game_html = f"""
       clearBanner.style.display = 'flex';
 
       setTimeout(() => {{
+        hideRealityTear();
         triggerWhiteoutEnding();
       }}, 1200);
     }}
@@ -995,7 +1171,7 @@ game_html = f"""
   }}
 
   function handleMove(dx, dy) {{
-    if (gameState !== 'PLAY') return;
+    if (gameState !== 'PLAY' || isTearPeeled) return;
 
     const cfg = STAGE_CONFIG[currentStage];
     const nextX = playerPos.x + dx;
@@ -1068,7 +1244,7 @@ game_html = f"""
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     stopDryHorrorBGM();
-    realityTearZone.style.display = 'none';
+    hideRealityTear();
 
     playTone(55, 0.15, 'sawtooth', 0.12);
     setTimeout(() => {{
@@ -1224,13 +1400,6 @@ game_html = f"""
   quitBtn.addEventListener('click', () => {{
     playTone(300, 0.1, 'triangle', 0.12);
     cutOffGame();
-  }});
-
-  realityTearZone.addEventListener('click', (e) => {{
-    e.stopPropagation();
-    if (gameState === 'REVEAL' || gameState === 'PLAY') {{
-      completeCurrentStage(true);
-    }}
   }});
 
   document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
