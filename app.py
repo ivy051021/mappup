@@ -947,19 +947,52 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-  // 로딩 화면 동안 단독으로 또렷하게 울리는 경쾌한 게임 시작 팡파르
+// 타이틀에서 엔터 눌렀을 때 경쾌하고 반짝이는 "챠라랑~!" 글리산도 + 벨 화음
   function playCheerfulStartSound() {{
-    const arp = [
-      {{ f: 523.25, t: 0,   d: 0.11, type: 'triangle', v: 0.24 }}, // C5
-      {{ f: 659.25, t: 75,  d: 0.11, type: 'triangle', v: 0.24 }}, // E5
-      {{ f: 783.99, t: 150, d: 0.11, type: 'triangle', v: 0.24 }}, // G5
-      {{ f: 987.77, t: 225, d: 0.11, type: 'triangle', v: 0.22 }}, // B5
-      {{ f: 1046.5, t: 300, d: 0.36, type: 'square',   v: 0.18 }}, // C6
-      {{ f: 1318.5, t: 300, d: 0.36, type: 'triangle', v: 0.22 }}  // E6
-    ];
-    arp.forEach(n => {{
-      setTimeout(() => playTone(n.f, n.d, n.type, n.v), n.t);
-    }});
+    try {{
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // 1) "챠라랑" — 35ms 간격으로 빠르게 훑고 올라가는 밝은 글리산도 (C5 -> E5 -> G5 -> B5 -> D6 -> E6 -> G6)
+      const sweepNotes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
+      sweepNotes.forEach((freq, i) => {{
+        const start = now + i * 0.036;
+        const dur = i === sweepNotes.length - 1 ? 0.55 : 0.14;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.18, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      }});
+
+      // 2) "~!" — 마지막 최고음에서 맑은 벨 배음(C6 + G6 + C7)이 여운 있게 울림
+      const shimmerStart = now + (sweepNotes.length - 1) * 0.036;
+      [1046.50, 1567.98, 2093.00].forEach((freq, idx) => {{
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, shimmerStart);
+
+        const peakVol = idx === 2 ? 0.10 : 0.14;
+        gain.gain.setValueAtTime(0.001, shimmerStart);
+        gain.gain.linearRampToValueAtTime(peakVol, shimmerStart + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, shimmerStart + 0.65);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(shimmerStart);
+        osc.stop(shimmerStart + 0.68);
+      }});
+    }} catch (e) {{}}
   }}
 
   function playDryClickPulse(pitch = 95, vol = 0.34) {{
