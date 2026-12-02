@@ -10,7 +10,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 로컬에 이미지 파일이 있으면 Base64로 인코딩하여 HTML에 직접 삽입
 def get_base64_image(file_paths):
     for path in file_paths:
         if os.path.exists(path):
@@ -22,12 +21,6 @@ logo_b64 = get_base64_image([
     "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg",
     "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.png",
     "logo.png"
-])
-
-btn_b64 = get_base64_image([
-    "Gemini_Generated_Image_jjb5w2jjb5w2jjb5-Photoroom.jpg",
-    "Gemini_Generated_Image_jjb5w2jjb5w2jjb5-Photoroom.png",
-    "buttons.png"
 ])
 
 st.markdown("""
@@ -98,13 +91,12 @@ game_html = f"""
     letter-spacing: 1px;
     border-bottom: 3px solid #ffffff;
     margin-bottom: 12px;
-    transition: opacity 0.3s;
   }}
 
   #game-container {{
     position: relative;
     width: 560px;
-    height: 440px;
+    height: 460px;
     border: 4px solid #ffffff;
     background-color: #000000;
     overflow: hidden;
@@ -140,7 +132,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 발랄한 플래시 게임풍 타이틀 화면 (화면 1 레퍼런스)
+     1. 발랄한 플래시 게임풍 타이틀 화면 (잘림 방지 레이아웃)
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -150,12 +142,11 @@ game_html = f"""
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 22px 26px;
+    padding: 20px 28px 24px 28px;
     z-index: 30;
     overflow: hidden;
   }}
 
-  /* 반짝이는 광택 스파클 애니메이션 */
   .sparkle {{
     position: absolute;
     width: 18px;
@@ -180,31 +171,31 @@ game_html = f"""
 
   @keyframes floatLogo {{
     0%, 100% {{ transform: translateY(0px) rotate(-1.5deg); }}
-    50% {{ transform: translateY(-6px) rotate(1.5deg); }}
+    50% {{ transform: translateY(-5px) rotate(1.5deg); }}
   }}
 
   .logo-area {{
     align-self: flex-start;
-    margin-top: 4px;
+    margin-top: 2px;
     animation: floatLogo 2.6s infinite ease-in-out;
     filter: drop-shadow(0 6px 10px rgba(180, 60, 100, 0.25));
   }}
 
   .logo-img {{
-    width: 310px;
-    height: auto;
-    mix-blend-mode: screen; /* 검은 배경 PNG/JPG 자연스럽게 투명화 */
+    width: 265px;
+    max-height: 220px;
+    object-fit: contain;
+    mix-blend-mode: screen;
     border-radius: 16px;
   }}
 
-  /* 이미지가 없을 때를 위한 플래시 게임풍 벡터 로고 */
   .flash-vector-logo {{
     font-family: 'Fredoka One', cursive, sans-serif;
     text-align: left;
     line-height: 0.95;
   }}
   .flash-vector-logo .top-line {{
-    font-size: 46px;
+    font-size: 44px;
     background: linear-gradient(180deg, #fff380 0%, #ff7eb3 65%, #ff4d88 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -212,8 +203,8 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
   .flash-vector-logo .sub-line {{
-    font-size: 42px;
-    margin-left: 72px;
+    font-size: 40px;
+    margin-left: 68px;
     background: linear-gradient(180deg, #80f5ff 0%, #3b82f6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -226,17 +217,17 @@ game_html = f"""
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }}
 
   .flash-btn {{
     position: relative;
-    width: 195px;
-    height: 54px;
-    border-radius: 28px;
+    width: 190px;
+    height: 50px;
+    border-radius: 26px;
     border: 3.5px solid #2b2d6e;
     font-family: 'Fredoka One', cursive, sans-serif;
-    font-size: 22px;
+    font-size: 21px;
     letter-spacing: 1px;
     cursor: pointer;
     overflow: hidden;
@@ -256,7 +247,6 @@ game_html = f"""
     box-shadow: 0 2px 0 #2b2d6e;
   }}
 
-  /* 광택 스윕 효과 */
   .flash-btn::after {{
     content: '';
     position: absolute;
@@ -287,51 +277,67 @@ game_html = f"""
   }}
 
   /* =========================================================
-     2. 찢어진 종이 균열 이스터에그 (현실 도시 풍경 틈새)
+     2. 찾을 수 있는 종이 균열 이스터에그 (신경 안 쓰면 실금, 찾으면 보임)
      ========================================================= */
-  #reality-tear {{
+  #reality-tear-zone {{
     position: absolute;
-    width: 58px;
-    height: 36px;
+    width: 84px;
+    height: 54px;
     cursor: pointer;
-    z-index: 15;
-    opacity: 0.16; /* 평소엔 어둡고 거의 안 보임 */
-    transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
-    /* 찢어진 종이 실루엣 클립패스 */
-    clip-path: polygon(
-      4% 42%, 18% 28%, 35% 36%, 52% 20%, 71% 31%, 88% 18%, 98% 35%,
-      92% 58%, 76% 68%, 58% 82%, 39% 69%, 21% 80%, 6% 64%
-    );
-    background-color: #181818;
-    box-shadow: inset 0 0 6px #ffffff;
+    z-index: 18;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }}
 
-  /* 마우스를 갖다 대면 종이 틈이 벌어지며 현실적인 도시 풍경이 드러남 */
-  #reality-tear:hover {{
+  #reality-tear {{
+    width: 66px;
+    height: 36px;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 평소 상태: 어두운 화면 속 종이가 살짝 찢어져 미세하게 빛이 새는 듯한 희미한 회색 실금 */
+    clip-path: polygon(
+      2% 48%, 22% 38%, 40% 45%, 58% 34%, 78% 42%, 98% 32%,
+      94% 52%, 75% 58%, 55% 50%, 36% 60%, 18% 52%
+    );
+    background: linear-gradient(90deg, #2a2a2a 0%, #555555 50%, #2a2a2a 100%);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
+    opacity: 0.45;
+  }}
+
+  /* 마우스를 갖다 대면 종이 틈이 크게 찢어져 벌어지면서 현실 도시 풍경이 드러남 */
+  #reality-tear-zone:hover #reality-tear {{
+    width: 82px;
+    height: 50px;
     opacity: 1;
-    transform: scale(1.65) rotate(-3deg);
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
-    /* 현실적인 노을/도시 스카이라인 CSS 그래픽 + 찢어진 하얀 종이 단면 테두리 */
+    transform: rotate(-4deg);
+    clip-path: polygon(
+      0% 35%, 16% 18%, 34% 28%, 52% 10%, 72% 24%, 88% 8%, 100% 28%,
+      94% 68%, 76% 84%, 56% 95%, 36% 80%, 18% 90%, 4% 70%
+    );
+    /* 찢어진 종이 단면의 하얀 테두리 느낌 + 내부 현실 도시 야경/노을 풍경 */
     background:
-      /* 빌딩 실루엣들 */
-      linear-gradient(0deg, #1a2238 0%, #1a2238 100%) 12% 100% / 14% 48% no-repeat,
-      linear-gradient(0deg, #283350 0%, #283350 100%) 28% 100% / 18% 65% no-repeat,
-      linear-gradient(0deg, #141b2d 0%, #141b2d 100%) 48% 100% / 15% 55% no-repeat,
-      linear-gradient(0deg, #232d47 0%, #232d47 100%) 66% 100% / 20% 70% no-repeat,
-      linear-gradient(0deg, #192136 0%, #192136 100%) 88% 100% / 14% 45% no-repeat,
-      /* 현실 하늘 그라데이션 */
-      linear-gradient(180deg, #3b82f6 0%, #93c5fd 52%, #fde68a 85%, #fca5a5 100%);
-    border: 2px solid #ffffff;
+      /* 창문 불빛 점들 */
+      radial-gradient(circle, #fef08a 1px, transparent 1.5px) 22% 72% / 8px 8px repeat,
+      radial-gradient(circle, #ffffff 1px, transparent 1.5px) 68% 65% / 7px 9px repeat,
+      /* 도시 빌딩 스카이라인 */
+      linear-gradient(0deg, #0f172a 0%, #1e293b 100%) 10% 100% / 16% 52% no-repeat,
+      linear-gradient(0deg, #1e293b 0%, #334155 100%) 28% 100% / 20% 72% no-repeat,
+      linear-gradient(0deg, #0f172a 0%, #1e293b 100%) 50% 100% / 16% 58% no-repeat,
+      linear-gradient(0deg, #1e293b 0%, #334155 100%) 68% 100% / 22% 76% no-repeat,
+      linear-gradient(0deg, #0f172a 0%, #1e293b 100%) 90% 100% / 14% 48% no-repeat,
+      /* 현실 하늘 (푸른 하늘 + 따뜻한 노을) */
+      linear-gradient(180deg, #2563eb 0%, #60a5fa 48%, #fcd34d 82%, #fb7185 100%);
+    filter: drop-shadow(0 0 6px #ffffff);
   }}
 
   /* =========================================================
-     3. 스테이지 클리어 배너 & 화이트아웃 엔딩 전환
+     3. 스테이지 클리어 배너 & 화이트아웃 엔딩
      ========================================================= */
   #clear-banner {{
     display: none;
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.9);
     z-index: 25;
     flex-direction: column;
     align-items: center;
@@ -353,7 +359,6 @@ game_html = f"""
     letter-spacing: 1px;
   }}
 
-  /* 엔딩 시 화면이 하얗게 변하면서 타이틀로 복귀하는 오버레이 */
   #whiteout-ending {{
     display: none;
     position: fixed;
@@ -369,7 +374,6 @@ game_html = f"""
     transition: opacity 1.1s ease-in-out;
   }}
 
-  /* 건조한 시스템 오류 종료 화면 */
   #crash-screen {{
     display: none;
     position: fixed;
@@ -438,12 +442,14 @@ game_html = f"""
     </div>
 
     <div id="game-container">
-      <canvas id="gameCanvas" width="552" height="432"></canvas>
+      <canvas id="gameCanvas" width="552" height="452"></canvas>
       <div class="scanlines"></div>
       <div class="horror-vignette" id="vignette"></div>
 
-      <!-- 숨겨진 종이 균열 이스터에그 (클릭 시 즉시 스테이지 통과) -->
-      <div id="reality-tear" title=""></div>
+      <!-- 숨겨진 종이 균열 이스터에그 -->
+      <div id="reality-tear-zone">
+        <div id="reality-tear"></div>
+      </div>
 
       <!-- 스테이지 통과 축하 배너 -->
       <div id="clear-banner">
@@ -453,7 +459,6 @@ game_html = f"""
 
       <!-- 발랄한 플래시 게임풍 타이틀 화면 -->
       <div id="title-screen">
-        <!-- 반짝이 광택 파티클들 -->
         <div class="sparkle" style="top: 14%; left: 58%; animation-delay: 0s;"></div>
         <div class="sparkle" style="top: 26%; left: 82%; animation-delay: 0.5s;"></div>
         <div class="sparkle" style="top: 62%; left: 18%; animation-delay: 0.9s;"></div>
@@ -528,13 +533,13 @@ game_html = f"""
   const vignette = document.getElementById('vignette');
   const crashScreen = document.getElementById('crash-screen');
   const gameContainer = document.getElementById('game-container');
+  const realityTearZone = document.getElementById('reality-tear-zone');
   const realityTear = document.getElementById('reality-tear');
   const clearBanner = document.getElementById('clear-banner');
   const clearTitle = document.getElementById('clear-title');
   const clearSub = document.getElementById('clear-sub');
   const whiteoutEnding = document.getElementById('whiteout-ending');
 
-  // 첨부된 로고 이미지가 존재할 경우 로고 영역 교체
   const logoB64 = "{logo_b64}";
   if (logoB64) {{
     const logoArea = document.querySelector('.logo-area');
@@ -617,12 +622,12 @@ game_html = f"""
     4: {{ grid: 15, minSteps: 42, revealMs: 75,  timeLimit: 18, hidePlayer: true,  extreme: true  }}
   }};
 
-  // 스테이지별 균열(이스터에그) 숨김 위치 (구석진 곳)
+  // 스테이지별 균열 위치 (구석 가장자리에 자연스럽게 배치)
   const TEAR_POSITIONS = {{
-    1: {{ top: '14px', right: '16px', left: 'auto', bottom: 'auto' }},
-    2: {{ bottom: '16px', left: '18px', top: 'auto', right: 'auto' }},
-    3: {{ top: '18px', left: '16px', right: 'auto', bottom: 'auto' }},
-    4: {{ bottom: '18px', right: '18px', top: 'auto', left: 'auto' }}
+    1: {{ top: '12px', right: '14px', left: 'auto', bottom: 'auto' }},
+    2: {{ bottom: '12px', left: '14px', top: 'auto', right: 'auto' }},
+    3: {{ top: '14px', left: '14px', right: 'auto', bottom: 'auto' }},
+    4: {{ bottom: '14px', right: '14px', top: 'auto', left: 'auto' }}
   }};
 
   let currentStage = 1;
@@ -675,7 +680,6 @@ game_html = f"""
 
   function startGame() {{
     initAudio();
-    // 발랄한 시작 효과음
     playTone(523.25, 0.08, 'triangle', 0.15);
     setTimeout(() => playTone(659.25, 0.08, 'triangle', 0.15), 70);
     setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.15), 140);
@@ -690,12 +694,12 @@ game_html = f"""
 
   function positionRealityTear(stage) {{
     const pos = TEAR_POSITIONS[stage] || TEAR_POSITIONS[1];
-    realityTear.style.top = pos.top;
-    realityTear.style.bottom = pos.bottom;
-    realityTear.style.left = pos.left;
-    realityTear.style.right = pos.right;
-    // Stage 4에서는 균열이 더 어둡게 숨겨짐
-    realityTear.style.opacity = stage === 4 ? '0.12' : '0.18';
+    realityTearZone.style.top = pos.top;
+    realityTearZone.style.bottom = pos.bottom;
+    realityTearZone.style.left = pos.left;
+    realityTearZone.style.right = pos.right;
+    // Stage 4에서는 비네팅 어둠 속에 더 은은하게 숨겨짐 (찾으려면 보임)
+    realityTear.style.opacity = stage === 4 ? '0.32' : '0.48';
   }}
 
   function setupStage(stage) {{
@@ -709,7 +713,7 @@ game_html = f"""
     stageDisplay.style.color = cfg.extreme ? '#666666' : '#ffffff';
 
     positionRealityTear(stage);
-    realityTear.style.display = 'block';
+    realityTearZone.style.display = 'flex';
 
     if (cfg.extreme) {{
       vignette.style.opacity = '1';
@@ -785,17 +789,15 @@ game_html = f"""
     }}, 1000);
   }}
 
-  // 스테이지 클리어 공통 처리 (정상 클리어 + 균열 이스터에그 클리어)
   function completeCurrentStage(viaEasterEgg = false) {{
     if (gameState === 'TRANSITION' || gameState === 'OFF' || gameState === 'MENU') return;
 
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     stopDryHorrorBGM();
-    realityTear.style.display = 'none';
+    realityTearZone.style.display = 'none';
 
     if (viaEasterEgg) {{
-      // 종이 찢어지는 듯한 맑은 차임벨 사운드
       playTone(880, 0.1, 'sine', 0.16);
       setTimeout(() => playTone(1174.66, 0.18, 'sine', 0.16), 80);
     }} else {{
@@ -815,7 +817,6 @@ game_html = f"""
         setupStage(currentStage);
       }}, 1500);
     }} else {{
-      // Stage 4 통과 -> 하얀색 화면(Whiteout) 전환 후 타이틀 화면 복귀
       clearTitle.innerHTML = `ALL STAGES CLEAR!<br>CONGRATULATIONS!`;
       clearSub.innerHTML = `&gt;&gt; ENDING`;
       clearBanner.style.display = 'flex';
@@ -828,12 +829,10 @@ game_html = f"""
 
   function triggerWhiteoutEnding() {{
     whiteoutEnding.style.display = 'flex';
-    // 브라우저 리플로우 유도 후 부드럽게 하얀 화면으로 페이드인
     void whiteoutEnding.offsetWidth;
     whiteoutEnding.style.opacity = '1';
 
     setTimeout(() => {{
-      // 게임 상태를 완전히 초기화하고 발랄한 타이틀 화면으로 복귀
       clearBanner.style.display = 'none';
       vignette.style.opacity = '0';
       gameContainer.style.borderColor = '#ffffff';
@@ -847,7 +846,6 @@ game_html = f"""
       gameState = 'MENU';
       titleScreen.style.display = 'flex';
 
-      // 하얀 화면이 서서히 걷히며 타이틀 등장
       whiteoutEnding.style.opacity = '0';
       setTimeout(() => {{
         whiteoutEnding.style.display = 'none';
@@ -928,7 +926,7 @@ game_html = f"""
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     stopDryHorrorBGM();
-    realityTear.style.display = 'none';
+    realityTearZone.style.display = 'none';
 
     playTone(55, 0.15, 'sawtooth', 0.12);
     setTimeout(() => {{
@@ -952,7 +950,6 @@ game_html = f"""
     }});
   }}
 
-  // 플레이어 아이콘: 8-Bit 지도 위치 핀 고정
   function drawMapPin(cx, cy, cellSize) {{
     ctx.fillStyle = bumpFlashTimer > 0 ? '#666666' : '#ffffff';
     if (bumpFlashTimer > 0) bumpFlashTimer--;
@@ -1074,15 +1071,13 @@ game_html = f"""
     requestAnimationFrame(render);
   }}
 
-  // 이벤트 리스너
   startBtn.addEventListener('click', startGame);
   quitBtn.addEventListener('click', () => {{
     playTone(300, 0.1, 'triangle', 0.12);
     cutOffGame();
   }});
 
-  // 종이 균열 이스터에그 클릭 시 즉시 스테이지 통과
-  realityTear.addEventListener('click', (e) => {{
+  realityTearZone.addEventListener('click', (e) => {{
     e.stopPropagation();
     if (gameState === 'REVEAL' || gameState === 'PLAY') {{
       completeCurrentStage(true);
@@ -1126,4 +1121,4 @@ game_html = f"""
 </html>
 """
 
-components.html(game_html, height=640, scrolling=False)
+components.html(game_html, height=660, scrolling=False)
