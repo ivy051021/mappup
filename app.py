@@ -192,168 +192,178 @@ game_html = f"""
   }}
 
   /* =========================================================
-     움직이는 CRT 플리커 & 단계별 글리치 레이어
+     움직이는 CRT 플리커 (타이틀 화면부터 적용, 넓고 굵은 간격 & 검은 화면 시인성 확보)
      ========================================================= */
   .scanlines {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(
-      rgba(18, 16, 16, 0) 50%, 
-      rgba(0, 0, 0, 0.36) 50%
+    /* 간격을 10px로 넓혀 자잘하지 않고 선명하게 보이도록 조정 */
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 6px,
+      rgba(0, 0, 0, 0.16) 6px,
+      rgba(0, 0, 0, 0.16) 10px
     );
-    background-size: 100% 4px;
     pointer-events: none;
-    z-index: 7;
-    opacity: 0;
+    z-index: 35;
+    opacity: 1;
+    animation: scanlineScroll 8s linear infinite, crtFlickerPulse 0.38s steps(2, end) infinite;
   }}
 
+  /* 어두운 게임 화면에서는 은은한 회백색 주사선 명암을 섞어 검은 바탕 위에서도 또렷하게 표시 */
   body.dark-mode .scanlines {{
-    opacity: 1;
-    animation: scanlineScroll 6s linear infinite, crtFlickerPulse 0.14s infinite;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 5px,
+      rgba(0, 0, 0, 0.42) 5px,
+      rgba(0, 0, 0, 0.42) 10px
+    );
   }}
 
   @keyframes scanlineScroll {{
-    0% {{ background-position: 0 0; }}
-    100% {{ background-position: 0 120px; }}
+    0%   {{ background-position: 0 0; }}
+    100% {{ background-position: 0 100px; }}
   }}
 
   @keyframes crtFlickerPulse {{
-    0%   {{ opacity: 0.92; }}
-    25%  {{ opacity: 0.78; }}
-    50%  {{ opacity: 0.98; }}
-    75%  {{ opacity: 0.82; }}
-    100% {{ opacity: 0.94; }}
+    0%   {{ opacity: 0.96; }}
+    50%  {{ opacity: 0.68; }}
+    100% {{ opacity: 0.92; }}
   }}
 
-  /* 움직이는 수평 플리커 밴드 (위아래로 흐르는 빛/노이즈 줄무늬) */
+  /* 넓고 굵게 위에서 아래로 천천히 쓸고 내려가는 플리커 밴드 (타이틀부터 동작) */
   .moving-flicker-band {{
     position: absolute;
-    top: -30%; left: 0;
+    top: -35%; left: 0;
     width: 100%;
-    height: 28%;
+    height: 34%;
     background: linear-gradient(
       180deg,
       rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.045) 50%,
+      rgba(255, 255, 255, 0.24) 50%,
       rgba(255, 255, 255, 0) 100%
     );
     pointer-events: none;
-    z-index: 8;
-    opacity: 0;
+    z-index: 36;
+    opacity: 1;
+    animation: rollingBar 4.8s linear infinite;
   }}
 
+  /* 검은 게임 화면에서도 롤링 밴드가 확실히 보이도록 명도 보강 */
   body.dark-mode .moving-flicker-band {{
-    opacity: 1;
-    animation: rollingBar 3.6s linear infinite;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(210, 220, 230, 0.13) 45%,
+      rgba(255, 255, 255, 0.16) 50%,
+      rgba(210, 220, 230, 0.13) 55%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: rollingBar 4.2s linear infinite;
   }}
 
   @keyframes rollingBar {{
-    0%   {{ top: -30%; }}
+    0%   {{ top: -35%; }}
     100% {{ top: 115%; }}
   }}
 
   /* Stage 1~3: 가끔 미세하게 흔들리는 약한 글리치 */
   #game-container.glitch-mild {{
-    animation: mildContainerGlitch 4.8s infinite;
+    animation: mildContainerGlitch 5.2s infinite;
   }}
 
   @keyframes mildContainerGlitch {{
-    0%, 92%, 96%, 100% {{
+    0%, 93%, 97%, 100% {{
       transform: translate(0, 0);
       filter: none;
     }}
-    93% {{
-      transform: translate(-2px, 0);
-      filter: brightness(1.18);
-    }}
     94% {{
-      transform: translate(2px, 1px);
-      filter: contrast(1.25);
+      transform: translate(-2px, 0);
     }}
     95% {{
+      transform: translate(2px, 1px);
+    }}
+    96% {{
       transform: translate(-1px, 0);
     }}
   }}
 
-  /* Stage 4: 극심하게 흔들리고 색수차·왜곡이 터지는 공포 글리치 */
+  /* Stage 4: 눈부신 흰색 반짝임(invert/flash) 없이 어둡고 거칠게 찢어지는 공포 글리치 */
   #game-container.glitch-extreme {{
-    animation: extremeContainerGlitch 1.35s infinite;
+    animation: extremeContainerGlitch 1.6s infinite;
   }}
 
   #game-container.glitch-extreme .moving-flicker-band {{
     background: linear-gradient(
       180deg,
-      rgba(255, 0, 40, 0) 0%,
-      rgba(255, 40, 40, 0.14) 48%,
-      rgba(0, 255, 255, 0.12) 52%,
-      rgba(255, 0, 40, 0) 100%
+      rgba(160, 20, 35, 0) 0%,
+      rgba(180, 30, 45, 0.16) 48%,
+      rgba(120, 140, 155, 0.14) 52%,
+      rgba(160, 20, 35, 0) 100%
     );
-    animation: rollingBar 1.15s linear infinite;
+    animation: rollingBar 2.1s linear infinite;
   }}
 
   @keyframes extremeContainerGlitch {{
-    0%, 74%, 83%, 91%, 100% {{
+    0%, 72%, 82%, 90%, 100% {{
       transform: translate(0, 0) skewX(0deg);
       filter: none;
     }}
+    73% {{
+      transform: translate(-5px, 2px) skewX(-1.8deg);
+      filter: drop-shadow(4px 0 0 rgba(210, 20, 45, 0.7)) drop-shadow(-4px 0 0 rgba(0, 190, 210, 0.65));
+    }}
+    74% {{
+      transform: translate(6px, -2px) skewX(2.2deg);
+      filter: drop-shadow(-4px 0 0 rgba(210, 20, 45, 0.75)) drop-shadow(4px 0 0 rgba(0, 190, 210, 0.7));
+    }}
     75% {{
-      transform: translate(-6px, 2px) skewX(-2deg);
-      filter: drop-shadow(4px 0 0 rgba(255, 0, 50, 0.75)) drop-shadow(-4px 0 0 rgba(0, 255, 255, 0.75)) invert(0.08);
-    }}
-    76% {{
-      transform: translate(7px, -2px) skewX(2.5deg);
-      filter: drop-shadow(-5px 0 0 rgba(255, 0, 50, 0.85)) drop-shadow(5px 0 0 rgba(0, 255, 255, 0.85)) contrast(1.6);
-    }}
-    77% {{
-      transform: translate(-3px, 1px) skewX(0deg);
-      filter: invert(0.85);
-    }}
-    78% {{
-      transform: translate(0, 0);
+      transform: translate(-2px, 1px) skewX(0deg);
       filter: none;
     }}
-    84% {{
-      transform: translate(5px, -1px) skewX(1.5deg);
-      filter: drop-shadow(3px 0 0 rgba(255, 30, 30, 0.8));
+    83% {{
+      transform: translate(4px, -1px) skewX(1.4deg);
+      filter: drop-shadow(3px 0 0 rgba(190, 25, 40, 0.65));
     }}
-    85% {{
-      transform: translate(-5px, 2px) skewX(-1.5deg);
-      filter: drop-shadow(-3px 0 0 rgba(0, 255, 255, 0.8));
+    84% {{
+      transform: translate(-4px, 1px) skewX(-1.4deg);
+      filter: drop-shadow(-3px 0 0 rgba(0, 180, 200, 0.65));
+    }}
+    91% {{
+      transform: translate(-6px, 0) skewX(-2.4deg);
+      filter: drop-shadow(5px 0 0 rgba(200, 20, 40, 0.75));
     }}
     92% {{
-      transform: translate(-8px, 0) skewX(-3deg);
-      filter: invert(0.25) contrast(1.8);
-    }}
-    93% {{
-      transform: translate(6px, 1px) skewX(2deg);
+      transform: translate(5px, 1px) skewX(1.8deg);
+      filter: none;
     }}
   }}
 
-  /* Stage 4 전용 화면 가로 찢어짐 글리치 오버레이 */
+  /* Stage 4 전용 어두운 수평 찢어짐 줄무늬 (반짝임 없이 어긋남만 표현) */
   #glitch-tear-overlay {{
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
     pointer-events: none;
-    z-index: 9;
+    z-index: 34;
     display: none;
     background: repeating-linear-gradient(
-      0deg,
+      180deg,
       transparent 0px,
-      transparent 18px,
-      rgba(255, 255, 255, 0.08) 19px,
-      rgba(255, 0, 60, 0.12) 20px,
-      transparent 21px
+      transparent 28px,
+      rgba(165, 25, 40, 0.14) 29px,
+      rgba(0, 0, 0, 0.45) 32px,
+      transparent 33px
     );
-    mix-blend-mode: screen;
-    animation: glitchSliceJitter 0.22s steps(2, end) infinite;
+    animation: glitchSliceJitter 0.36s steps(2, end) infinite;
   }}
 
   @keyframes glitchSliceJitter {{
-    0%   {{ transform: translateX(-4px); opacity: 0.35; }}
-    33%  {{ transform: translateX(5px);  opacity: 0.75; }}
-    66%  {{ transform: translateX(-2px); opacity: 0.2; }}
-    100% {{ transform: translateX(3px);  opacity: 0.6; }}
+    0%   {{ transform: translateX(-4px); opacity: 0.45; }}
+    50%  {{ transform: translateX(4px);  opacity: 0.75; }}
+    100% {{ transform: translateX(-2px); opacity: 0.5; }}
   }}
 
   .horror-vignette {{
@@ -1452,7 +1462,6 @@ game_html = f"""
 
     positionRealityTear(stage);
 
-    // 글리치 강도 분기 (Stage 1~3: 미세 글리치 / Stage 4: 극심한 공포 글리치)
     gameContainer.classList.remove('glitch-mild', 'glitch-extreme');
     if (cfg.extreme) {{
       gameContainer.classList.add('glitch-extreme');
@@ -1747,27 +1756,21 @@ game_html = f"""
     ctx.fillRect(cx - Math.floor(s / 2), cy - Math.floor(s / 2), s, s);
   }}
 
-  // Canvas 실시간 수평 글리치 슬라이스 효과 (Stage 1~3 미세, Stage 4 극심)
+  // Canvas 실시간 수평 글리치 슬라이스 효과 (눈부신 흰색 플래시 없이 프레임 찢어짐만 적용)
   function applyCanvasGlitchPass(isExtreme) {{
-    const triggerChance = isExtreme ? 0.34 : 0.035;
+    const triggerChance = isExtreme ? 0.30 : 0.035;
     if (Math.random() > triggerChance) return;
 
-    const slices = isExtreme ? (3 + Math.floor(Math.random() * 5)) : 1;
-    const maxShift = isExtreme ? 24 : 4;
+    const slices = isExtreme ? (3 + Math.floor(Math.random() * 4)) : 1;
+    const maxShift = isExtreme ? 22 : 4;
 
     for (let i = 0; i < slices; i++) {{
       const sy = Math.floor(Math.random() * canvas.height);
-      const sh = isExtreme ? (6 + Math.floor(Math.random() * 26)) : (3 + Math.floor(Math.random() * 6));
+      const sh = isExtreme ? (8 + Math.floor(Math.random() * 28)) : (4 + Math.floor(Math.random() * 8));
       const dx = Math.floor((Math.random() * 2 - 1) * maxShift);
       try {{
         ctx.drawImage(canvas, 0, sy, canvas.width, sh, dx, sy, canvas.width, sh);
       }} catch (e) {{}}
-    }}
-
-    if (isExtreme && Math.random() < 0.45) {{
-      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255, 255, 255, 0.09)' : 'rgba(180, 20, 20, 0.12)';
-      const bandY = Math.floor(Math.random() * canvas.height);
-      ctx.fillRect(0, bandY, canvas.width, 2 + Math.floor(Math.random() * 6));
     }}
   }}
 
@@ -1883,7 +1886,6 @@ game_html = f"""
       drawMapPin(pCx, pCy, cellSize);
     }}
 
-    // 화면 글리치 슬라이스 패스 적용
     applyCanvasGlitchPass(cfg.extreme);
 
     requestAnimationFrame(render);
