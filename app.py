@@ -29,7 +29,6 @@ logo_b64 = get_base64_image([
     "logo.png"
 ])
 
-# 새로 업로드하신 긴 균열 이미지(균열긴거.png)를 최우선 로드
 crack_b64 = get_base64_image([
     "균열긴거.png",
     "균열긴거.jpg",
@@ -69,7 +68,7 @@ game_html = f"""
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Press+Start+2P&family=Titan+One&display=swap');
 
   *, *::before, *::after {{
     box-sizing: border-box;
@@ -107,6 +106,12 @@ game_html = f"""
     position: relative;
   }}
 
+  /* 타이틀 화면에서는 HUD와 상태바 숨김 */
+  body.menu-mode #hud,
+  body.menu-mode #status-bar {{
+    visibility: hidden;
+  }}
+
   #hud {{
     position: relative;
     width: 100%;
@@ -135,8 +140,6 @@ game_html = f"""
     text-align: center;
   }}
 
-  /* Stage 4: 좌우 양쪽 텍스트(STAGE 4/4, TIME)는 건드리지 않고,
-     중앙 정렬 폭(280px)을 유지한 채 아래 방향으로만 끝없이 길어지는 스타일 */
   #hud.horror-overflow {{
     overflow: visible !important;
   }}
@@ -211,7 +214,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 타이틀 화면
+     1. 타이틀 화면 (로고 좌우 중심 보정 & 버튼 느낌 없는 아케이드 안내 텍스트)
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -223,7 +226,7 @@ game_html = f"""
     justify-content: center;
     z-index: 30;
     overflow: hidden;
-    cursor: pointer;
+    cursor: default;
   }}
 
   #title-photo-bg {{
@@ -286,9 +289,10 @@ game_html = f"""
     50% {{ transform: scale(1.25) rotate(45deg); opacity: 1; }}
   }}
 
+  /* 로고 자체의 시각적 중심을 맞추기 위해 살짝 왼쪽(-18px)으로 보정 */
   @keyframes floatLogoCenter {{
-    0%, 100% {{ transform: translateY(-18px) rotate(-1deg); }}
-    50% {{ transform: translateY(-24px) rotate(1deg); }}
+    0%, 100% {{ transform: translate(-18px, -18px) rotate(-1deg); }}
+    50% {{ transform: translate(-18px, -24px) rotate(1deg); }}
   }}
 
   .logo-area {{
@@ -310,7 +314,7 @@ game_html = f"""
   }}
 
   .flash-vector-logo {{
-    font-family: 'Fredoka One', cursive, sans-serif;
+    font-family: 'Titan One', 'Fredoka', cursive, sans-serif;
     text-align: center;
     line-height: 0.95;
   }}
@@ -331,34 +335,39 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
 
+  /* 버튼 박스 스타일 제거 + 로고와 어울리는 통통 튀는 버블 폰트 */
   #press-enter-prompt {{
     position: absolute;
-    bottom: 42px;
+    bottom: 44px;
     left: 0;
     right: 0;
     margin: 0 auto;
     width: fit-content;
     z-index: 8;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 13px;
-    letter-spacing: 1.5px;
-    color: #2b2d6e;
-    background: rgba(255, 255, 255, 0.88);
-    padding: 11px 20px;
-    border-radius: 22px;
-    border: 2.5px solid #2b2d6e;
-    box-shadow: 0 4px 0 #2b2d6e;
+    font-family: 'Titan One', 'Fredoka', cursive, sans-serif;
+    font-size: 21px;
+    letter-spacing: 1.8px;
+    color: #fff699;
+    -webkit-text-stroke: 1.6px #2b2d6e;
+    text-shadow:
+      -2px -2px 0 #2b2d6e,
+       2px -2px 0 #2b2d6e,
+      -2px  2px 0 #2b2d6e,
+       2px  2px 0 #2b2d6e,
+       0px  4px 0 #2b2d6e;
     white-space: nowrap;
-    animation: pulsePrompt 1.1s infinite steps(2, start);
+    pointer-events: none;
+    cursor: default;
+    animation: pulsePrompt 1.25s infinite ease-in-out;
   }}
 
   @keyframes pulsePrompt {{
     0%, 100% {{ opacity: 1; transform: scale(1); }}
-    50% {{ opacity: 0.35; transform: scale(0.98); }}
+    50% {{ opacity: 0.42; transform: scale(0.97); }}
   }}
 
   /* =========================================================
-     2. 균열긴거.png 기반 정밀 밀착 균열 연출 (둥둥 뜨는 현상 제거)
+     2. 균열긴거.png 기반 정밀 밀착 균열 연출
      ========================================================= */
   #reality-full-layer {{
     position: absolute;
@@ -383,7 +392,6 @@ game_html = f"""
     display: none !important;
   }}
 
-  /* 평소(CLOSED): 어두운 배경 모서리를 양끝까지 가로지르는 얇고 긴 균열긴거.png 실금 */
   #crack-closed-el {{
     position: absolute;
     width: 220px;
@@ -398,7 +406,6 @@ game_html = f"""
     transition: opacity 0.2s ease;
   }}
 
-  /* 호버(HOVER): 위성지도 clip-path의 잘린 대각선 경계 위에 픽셀 단위로 딱 붙는 균열긴거.png */
   #crack-hover-edge-el {{
     position: absolute;
     width: 270px;
@@ -540,7 +547,7 @@ game_html = f"""
   .dpad .right {{ grid-column: 3; grid-row: 2; }}
 </style>
 </head>
-<body tabindex="0">
+<body class="menu-mode" tabindex="0">
 
   <div id="wrapper">
     <div id="hud">
@@ -618,7 +625,7 @@ game_html = f"""
 
   <!-- 엔딩 화이트아웃 화면 -->
   <div id="whiteout-ending">
-    <h1 style="font-family:'Fredoka One', sans-serif; font-size:32px; color:#ff5c93; margin-bottom:14px;">
+    <h1 style="font-family:'Titan One', sans-serif; font-size:32px; color:#ff5c93; margin-bottom:14px;">
       ★ CONGRATULATIONS! ★
     </h1>
     <p style="font-family:'Press Start 2P', monospace; font-size:11px; color:#333333; line-height:2;">
@@ -722,11 +729,9 @@ game_html = f"""
 
   // =========================================================
   // 5. 균열긴거.png 좌표와 clip-path 경계선을 기하학적으로 정확히 일치시킨 4코너 매핑
-  //    (컨테이너 내부 크기: 552 x 452)
   // =========================================================
   const TEAR_CORNERS = {{
     1: {{
-      // 우상단: (392, 0) ~ (552, 130) 대각선 -> 중심 (472, 65), 각도 +39.1deg, 길이 ~206px
       hitbox:    {{ top: '0px', right: '0px', left: 'auto', bottom: 'auto' }},
       closedPos: {{ left: '390px', top: '42px', width: '190px', transform: 'rotate(39deg)' }},
       hoverPos:  {{ left: '352px', top: '53px', width: '240px', transform: 'rotate(39.1deg)' }},
@@ -734,7 +739,6 @@ game_html = f"""
       peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     2: {{
-      // 좌하단: (0, 322) ~ (160, 452) 대각선 -> 중심 (80, 387), 각도 +39.1deg
       hitbox:    {{ bottom: '0px', left: '0px', top: 'auto', right: 'auto' }},
       closedPos: {{ left: '-28px', top: '395px', width: '190px', transform: 'rotate(39deg)' }},
       hoverPos:  {{ left: '-40px', top: '375px', width: '240px', transform: 'rotate(39.1deg)' }},
@@ -742,7 +746,6 @@ game_html = f"""
       peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     3: {{
-      // 좌상단: (0, 130) ~ (160, 0) 대각선 -> 중심 (80, 65), 각도 -39.1deg
       hitbox:    {{ top: '0px', left: '0px', right: 'auto', bottom: 'auto' }},
       closedPos: {{ left: '-28px', top: '42px', width: '190px', transform: 'rotate(-39deg)' }},
       hoverPos:  {{ left: '-40px', top: '53px', width: '240px', transform: 'rotate(-39.1deg)' }},
@@ -750,7 +753,6 @@ game_html = f"""
       peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     4: {{
-      // 우하단: (392, 452) ~ (552, 322) 대각선 -> 중심 (472, 387), 각도 -39.1deg
       hitbox:    {{ bottom: '0px', right: '0px', top: 'auto', left: 'auto' }},
       closedPos: {{ left: '390px', top: '395px', width: '190px', transform: 'rotate(-39deg)' }},
       hoverPos:  {{ left: '352px', top: '375px', width: '240px', transform: 'rotate(-39.1deg)' }},
@@ -819,7 +821,7 @@ game_html = f"""
 
   realityTearHitbox.addEventListener('mouseenter', () => {{
     if (!isTearPeeled && (gameState === 'REVEAL' || gameState === 'PLAY')) {{
-      playDryClickPulse(150, 0.08);
+      playDryClickPulse(150, 0.22);
       setTearVisualState(currentStage, 'HOVER');
     }}
   }});
@@ -840,8 +842,8 @@ game_html = f"""
       stopHorrorTyping();
       stopDryHorrorBGM();
 
-      playTone(190, 0.09, 'sawtooth', 0.14);
-      setTimeout(() => playTone(660, 0.14, 'sine', 0.15), 90);
+      playTone(190, 0.09, 'sawtooth', 0.16);
+      setTimeout(() => playTone(660, 0.14, 'sine', 0.18), 90);
       setTearVisualState(currentStage, 'PEELED');
 
       setTimeout(() => {{
@@ -868,7 +870,7 @@ game_html = f"""
   setGlobalTheme(false);
 
   // =========================================================
-  // 6. 오디오 엔진
+  // 6. 오디오 엔진 (경쾌한 시작 효과음 + 볼륨 대폭 강화된 Stage 4 사운드)
   // =========================================================
   let audioCtx = null;
   let horrorBgmNodes = [];
@@ -884,7 +886,7 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-  function playTone(freq, duration, type = 'square', vol = 0.12) {{
+  function playTone(freq, duration, type = 'square', vol = 0.14) {{
     try {{
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -900,26 +902,41 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-  function playDryClickPulse(pitch = 95, vol = 0.16) {{
+  // 타이틀에서 엔터 눌렀을 때 경쾌하고 산뜻한 아케이드 스타트 팡파르
+  function playCheerfulStartSound() {{
+    const arp = [
+      {{ f: 523.25, t: 0,   d: 0.09, type: 'triangle', v: 0.20 }}, // C5
+      {{ f: 659.25, t: 55,  d: 0.09, type: 'triangle', v: 0.20 }}, // E5
+      {{ f: 783.99, t: 110, d: 0.09, type: 'triangle', v: 0.20 }}, // G5
+      {{ f: 987.77, t: 165, d: 0.09, type: 'triangle', v: 0.18 }}, // B5
+      {{ f: 1046.5, t: 220, d: 0.26, type: 'square',   v: 0.16 }}, // C6
+      {{ f: 1318.5, t: 220, d: 0.26, type: 'triangle', v: 0.18 }}  // E6 하모니
+    ];
+    arp.forEach(n => {{
+      setTimeout(() => playTone(n.f, n.d, n.type, n.v), n.t);
+    }});
+  }}
+
+  function playDryClickPulse(pitch = 95, vol = 0.34) {{
     try {{
       if (!audioCtx) return;
-      const bufferSize = Math.floor(audioCtx.sampleRate * 0.024);
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.032);
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {{
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
       }}
       const noise = audioCtx.createBufferSource();
       noise.buffer = buffer;
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(pitch * 11, audioCtx.currentTime);
-      filter.Q.setValueAtTime(4.5, audioCtx.currentTime);
+      filter.frequency.setValueAtTime(pitch * 10, audioCtx.currentTime);
+      filter.Q.setValueAtTime(3.2, audioCtx.currentTime);
 
       const gain = audioCtx.createGain();
       gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.024);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.032);
 
       noise.connect(filter);
       filter.connect(gain);
@@ -928,30 +945,32 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
+  // Stage 4 공포 사운드: 앞 스테이지 효과음보다 훨씬 존재감 있고 압박감 있게 음량 강화
   function startDryHorrorBGM() {{
     stopDryHorrorBGM();
     try {{
       if (!audioCtx) return;
-      const freqs = [32.70, 34.65, 46.25];
+      // 불협화음 서브 베이스 + 중저역 진동 (65.4Hz C2, 69.3Hz C#2, 92.5Hz F#2)
+      const freqs = [65.41, 69.30, 92.50];
       freqs.forEach((f, idx) => {{
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(145, audioCtx.currentTime);
+        filter.frequency.setValueAtTime(340, audioCtx.currentTime);
 
         const gain = audioCtx.createGain();
-        osc.type = idx === 0 ? 'sawtooth' : 'sine';
+        osc.type = idx === 0 ? 'sawtooth' : 'triangle';
         osc.frequency.setValueAtTime(f, audioCtx.currentTime);
 
         const lfo = audioCtx.createOscillator();
         const lfoGain = audioCtx.createGain();
-        lfo.frequency.setValueAtTime(0.18 + idx * 0.09, audioCtx.currentTime);
-        lfoGain.gain.setValueAtTime(1.6, audioCtx.currentTime);
+        lfo.frequency.setValueAtTime(0.25 + idx * 0.12, audioCtx.currentTime);
+        lfoGain.gain.setValueAtTime(2.4, audioCtx.currentTime);
         lfo.connect(lfoGain);
         lfoGain.connect(osc.frequency);
         lfo.start();
 
-        gain.gain.setValueAtTime(idx === 0 ? 0.055 : 0.08, audioCtx.currentTime);
+        gain.gain.setValueAtTime(idx === 0 ? 0.16 : 0.21, audioCtx.currentTime);
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(audioCtx.destination);
@@ -965,15 +984,17 @@ game_html = f"""
         if (gameState === 'OFF' || gameState === 'MENU' || currentStage !== 4) return;
         step++;
         const isLub = step % 2 === 1;
-        playTone(isLub ? 44 : 36, 0.09, 'sine', isLub ? 0.22 : 0.16);
+        // 강하고 묵직한 심장 박동(lub-dub)
+        playTone(isLub ? 68 : 54, 0.12, 'triangle', isLub ? 0.38 : 0.28);
+        // 날카롭고 건조한 초침 클릭
         if (isLub) {{
-          playDryClickPulse(115, 0.14);
+          playDryClickPulse(125, 0.34);
         }}
 
         const urgency = Math.max(0, 18 - Math.max(0, timeLeft));
         const nextDelay = isLub
-          ? Math.max(130, 230 - urgency * 5)
-          : Math.max(220, 560 - urgency * 18);
+          ? Math.max(125, 225 - urgency * 5)
+          : Math.max(210, 540 - urgency * 17);
         horrorPulseTimer = setTimeout(schedulePulse, nextDelay);
       }};
       schedulePulse();
@@ -1025,7 +1046,6 @@ game_html = f"""
   let revealInterval = null;
   let bumpFlashTimer = 0;
 
-  // 타자기 누적 큐 (한 글자씩 두두두두 빠르게 입력)
   let horrorCharQueue = "";
   let renderedHorrorText = "";
   let horrorTypeInterval = null;
@@ -1052,8 +1072,7 @@ game_html = f"""
         horrorCharQueue = horrorCharQueue.slice(1);
         renderedHorrorText += nextChar;
         phaseDisplay.innerText = renderedHorrorText;
-        // 글자가 찍힐 때마다 건조한 타건음
-        playDryClickPulse(185, 0.055);
+        playDryClickPulse(195, 0.16);
       }}
     }}, 24);
   }}
@@ -1120,10 +1139,9 @@ game_html = f"""
   function startGame() {{
     if (gameState !== 'MENU') return;
     initAudio();
-    playTone(523.25, 0.08, 'triangle', 0.15);
-    setTimeout(() => playTone(659.25, 0.08, 'triangle', 0.15), 70);
-    setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.15), 140);
+    playCheerfulStartSound();
 
+    document.body.classList.remove('menu-mode');
     setGlobalTheme(true);
 
     window.focus();
@@ -1189,7 +1207,7 @@ game_html = f"""
         const stepFreq = 440 + (revealedCount * 28);
         playTone(stepFreq, 0.12, 'square', 0.14);
       }} else {{
-        playDryClickPulse(140, 0.08);
+        playDryClickPulse(145, 0.22);
       }}
 
       if (revealedCount >= path.length) {{
@@ -1226,7 +1244,6 @@ game_html = f"""
         const spread = 60 + elapsed * 7.5;
         vignette.style.boxShadow = `inset 0 0 165px ${{spread}}px #000000`;
 
-        // 매초마다 두두두두 타자기처럼 공포 문장이 누적되며 아래로 계속 길어짐
         if (timeLeft > 0) {{
           enqueueHorrorMessage();
         }}
@@ -1306,6 +1323,7 @@ game_html = f"""
       hintText.innerText = 'STEP: 0 / 0';
       currentStage = 1;
       gameState = 'MENU';
+      document.body.classList.add('menu-mode');
       titleScreen.style.display = 'flex';
 
       whiteoutEnding.style.opacity = '0';
@@ -1337,7 +1355,7 @@ game_html = f"""
         hintText.innerText = 'STEP: ' + playerStepIndex + ' / ' + (path.length - 1);
         playTone(520 + playerStepIndex * 22, 0.08, 'square', 0.1);
       }} else {{
-        playDryClickPulse(160, 0.07);
+        playDryClickPulse(165, 0.20);
       }}
 
       if (playerStepIndex === path.length - 1) {{
@@ -1350,7 +1368,7 @@ game_html = f"""
 
   function triggerPenalty() {{
     if (currentStage === 4) {{
-      playDryClickPulse(55, 0.24);
+      playDryClickPulse(60, 0.42);
       playerPos = {{ x: path[0].x, y: path[0].y }};
       playerStepIndex = 0;
       enqueueHorrorMessage("Wrong way!");
@@ -1383,7 +1401,7 @@ game_html = f"""
     stopDryHorrorBGM();
     hideRealityTear();
 
-    playDryClickPulse(45, 0.25);
+    playDryClickPulse(50, 0.45);
 
     const errorLines = [
       "FATAL_ERR_0x00000404 : PLAYER_DISCONNECTED",
@@ -1408,7 +1426,7 @@ game_html = f"""
       if (lineIdx < errorLines.length) {{
         crashTextEl.textContent += (lineIdx > 0 ? "\\n" : "") + errorLines[lineIdx];
         if (errorLines[lineIdx] !== "") {{
-          playDryClickPulse(130, 0.06);
+          playDryClickPulse(140, 0.22);
         }}
         lineIdx++;
         setTimeout(typeNextLine, lineIdx >= 7 ? 650 : 320);
@@ -1592,7 +1610,6 @@ game_html = f"""
   setTimeout(claimKeyboardFocus, 150);
   setTimeout(claimKeyboardFocus, 500);
 
-  titleScreen.addEventListener('click', startGame);
   document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
   document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
   document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
