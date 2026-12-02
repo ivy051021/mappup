@@ -25,10 +25,15 @@ city_b64 = get_base64_image([
 ])
 
 title_bg_b64 = get_base64_image([
-    "타이틀배경.jpg",
     "타이틀배경.png",
-    "title.jpg",
-    "title.png"
+    "타이틀배경.jpg",
+    "title_bg.png"
+])
+
+logo_b64 = get_base64_image([
+    "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg",
+    "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.png",
+    "logo.png"
 ])
 
 # Streamlit 부모 페이지 자체의 배경색을 제어할 수 있도록 기본 스타일 설정
@@ -257,6 +262,14 @@ game_html = f"""
     margin: 22px 0 0 26px;
     animation: floatLogo 2.6s infinite ease-in-out;
     filter: drop-shadow(0 6px 10px rgba(180, 60, 100, 0.25));
+  }}
+
+  .logo-img {{
+    width: 265px;
+    max-height: 220px;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    border-radius: 16px;
   }}
 
   .flash-vector-logo {{
@@ -652,7 +665,7 @@ game_html = f"""
   const clearSub = document.getElementById('clear-sub');
   const whiteoutEnding = document.getElementById('whiteout-ending');
 
-// 1. 타이틀 배경(타이틀배경.png)만 교체하고 로고와 START/QUIT 버튼 애니메이션은 그대로 유지
+// 1. 타이틀 배경(타이틀배경.png) 적용
   const titleBgB64 = "{title_bg_b64}";
   if (titleBgB64) {{
     const titlePhotoBg = document.getElementById('title-photo-bg');
@@ -661,6 +674,12 @@ game_html = f"""
     document.getElementById('title-vector-bg').style.display = 'none';
   }}
 
+  // 2. 로고 이미지(Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg) 복구
+  const logoB64 = "{logo_b64}";
+  if (logoB64) {{
+    const logoBox = document.getElementById('vector-logo-box');
+    logoBox.innerHTML = `<img src="data:image/jpeg;base64,${{logoB64}}" class="logo-img" alt="Map-Pup's Quest">`;
+  }}
   // 2. 사진 1(ivana-cajina-4oHCnZx1umk-unsplash.jpg) Base64가 존재하면 균열 내부 이미지로 적용
   // 파일이 없을 경우를 대비해 동일한 사진(Unsplash 도시 교차로 항공뷰) URL을 폴백으로 연결
   const cityB64 = "{city_b64}";
