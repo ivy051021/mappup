@@ -29,21 +29,12 @@ logo_b64 = get_base64_image([
     "logo.png"
 ])
 
-# 1) 평소(CLOSED) 상태의 얇은 실금 텍스처
-crack_line_b64 = get_base64_image([
+# 균열.png 단일 이미지 로드
+crack_b64 = get_base64_image([
     "균열.png",
     "균열.jpg",
     "image_4f1908.png",
     "균열선.png"
-])
-
-# 2) 마우스 호버(HOVER) 시 벌어지는 실제 종이 찢김 텍스처
-torn_paper_b64 = get_base64_image([
-    "찢ㅇ겨진거.jpg",
-    "찢ㅇ겨진거.png",
-    "찢겨진거.jpg",
-    "찢겨진거.png",
-    "tear.jpg"
 ])
 
 st.markdown("""
@@ -112,9 +103,11 @@ game_html = f"""
     display: flex;
     flex-direction: column;
     align-items: center;
+    position: relative;
   }}
 
   #hud {{
+    position: relative;
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -125,10 +118,32 @@ game_html = f"""
     border-bottom: 3px solid #222222;
     margin-bottom: 12px;
     transition: border-color 0.45s ease, color 0.45s ease;
+    z-index: 40;
   }}
 
   body.dark-mode #hud {{
     border-bottom-color: #ffffff;
+  }}
+
+  /* Stage 4: 메시지가 칸을 뚫고 넘치도록 허용 */
+  #hud.horror-overflow {{
+    overflow: visible !important;
+  }}
+
+  #phase-display.horror-spill {{
+    position: absolute;
+    left: 115px;
+    top: 8px;
+    width: 680px;
+    text-align: left;
+    white-space: normal;
+    word-break: break-all;
+    line-height: 1.35;
+    font-size: 11px;
+    color: #9e2a2b !important;
+    text-shadow: 1px 1px 0 #000000, -1px -1px 0 #000000;
+    pointer-events: none;
+    z-index: 50;
   }}
 
   #game-container {{
@@ -172,7 +187,6 @@ game_html = f"""
     opacity: 1;
   }}
 
-  /* 시간이 흐를수록 안쪽으로 서서히 잠식하는 칠흑 비네팅 */
   .horror-vignette {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -184,7 +198,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 타이틀 화면
+     1. 타이틀 화면 (정중앙 정렬 고정)
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -260,8 +274,8 @@ game_html = f"""
   }}
 
   @keyframes floatLogoCenter {{
-    0%, 100% {{ transform: translateY(-14px) rotate(-1deg); }}
-    50% {{ transform: translateY(-20px) rotate(1deg); }}
+    0%, 100% {{ transform: translateY(-18px) rotate(-1deg); }}
+    50% {{ transform: translateY(-24px) rotate(1deg); }}
   }}
 
   .logo-area {{
@@ -304,19 +318,22 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
 
+  /* 정중앙 정렬을 깨뜨리지 않도록 left/right: 0 + margin: 0 auto 사용 */
   #press-enter-prompt {{
     position: absolute;
-    bottom: 44px;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 42px;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: fit-content;
     z-index: 8;
     font-family: 'Press Start 2P', monospace;
     font-size: 13px;
     letter-spacing: 1.5px;
     color: #2b2d6e;
-    background: rgba(255, 255, 255, 0.82);
-    padding: 10px 18px;
-    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 11px 20px;
+    border-radius: 22px;
     border: 2.5px solid #2b2d6e;
     box-shadow: 0 4px 0 #2b2d6e;
     white-space: nowrap;
@@ -324,14 +341,13 @@ game_html = f"""
   }}
 
   @keyframes pulsePrompt {{
-    0%, 100% {{ opacity: 1; transform: translateX(-50%) scale(1); }}
-    50% {{ opacity: 0.35; transform: translateX(-50%) scale(0.98); }}
+    0%, 100% {{ opacity: 1; transform: scale(1); }}
+    50% {{ opacity: 0.35; transform: scale(0.98); }}
   }}
 
   /* =========================================================
-     2. 100% 실제 사진(균열.png & 찢ㅇ겨진거.jpg) 기반 균열 연출
+     2. 균열.png 단일 텍스처 기반 자연스러운 균열 연출
      ========================================================= */
-  /* 한국 위성 지도 전체 배경 레이어 */
   #reality-full-layer {{
     position: absolute;
     top: 0; left: 0;
@@ -339,7 +355,7 @@ game_html = f"""
     z-index: 16;
     display: none;
     opacity: 0;
-    transition: clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    transition: clip-path 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     pointer-events: none;
     background-color: #1a2421;
   }}
@@ -355,8 +371,8 @@ game_html = f"""
     display: none !important;
   }}
 
-  /* ① 평소(CLOSED) 상태: 균열.png (얇고 희미한 실금) */
-  #real-crack-texture-el {{
+  /* 평소(CLOSED): 어두운 화면 모서리에 얇고 희미하게 숨어 있는 균열.png */
+  #crack-closed-el {{
     position: absolute;
     width: 135px;
     height: 14px;
@@ -365,27 +381,22 @@ game_html = f"""
     display: none;
     object-fit: fill;
     opacity: 0.22;
-    filter: brightness(0.45) contrast(1.6);
+    filter: brightness(0.48) contrast(1.6);
     transition: opacity 0.2s ease;
   }}
 
-  /* ② 호버(HOVER) 상태: 실제 종이 찢김 사진(찢ㅇ겨진거.jpg) 텍스처 오버레이 */
-  #real-torn-paper-el {{
+  /* 호버(HOVER): 위성지도 찢어진 경계선에 자연스럽게 얹히는 균열.png 섬유질 엣지 */
+  #crack-hover-edge-el {{
     position: absolute;
-    width: 195px;
-    height: 145px;
+    width: 215px;
+    height: 22px;
     z-index: 18;
     pointer-events: none;
     display: none;
     opacity: 0;
-    object-fit: cover;
-    /* 찢ㅇ겨진거.jpg의 가운데 검은 틈을 투명하게 만들어 아래 위성지도가 보이게 하고,
-       주변 회색 종이 질감과 하얀 찢어진 단면 섬유질을 그대로 남김 */
-    mix-blend-mode: screen;
-    filter: contrast(1.15) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
-    -webkit-mask-image: radial-gradient(ellipse at center, #000 56%, transparent 94%);
-    mask-image: radial-gradient(ellipse at center, #000 56%, transparent 94%);
-    transition: opacity 0.22s ease, transform 0.28s ease;
+    object-fit: fill;
+    filter: brightness(0.92) contrast(1.5) drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+    transition: opacity 0.22s ease;
   }}
 
   #reality-tear-hitbox {{
@@ -398,7 +409,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     3. 스테이지 클리어 배너 & 화이트아웃 엔딩 & 섬뜩한 크래시 종료
+     3. 스테이지 클리어 배너 & 화이트아웃 엔딩 & 크래시 종료
      ========================================================= */
   #clear-banner {{
     display: none;
@@ -534,11 +545,11 @@ game_html = f"""
         <div id="korea-satellite-map"></div>
       </div>
 
-      <!-- ① 평소(CLOSED) 상태의 실제 얇은 균열선 사진 (균열.png) -->
-      <img id="real-crack-texture-el" src="" alt=""/>
+      <!-- ① 평소(CLOSED) 상태의 얇은 균열선 (균열.png) -->
+      <img id="crack-closed-el" src="" alt=""/>
 
-      <!-- ② 호버(HOVER) 상태의 실제 찢어진 종이 사진 (찢ㅇ겨진거.jpg) -->
-      <img id="real-torn-paper-el" src="" alt=""/>
+      <!-- ② 호버(HOVER) 상태의 균열 경계선 (균열.png) -->
+      <img id="crack-hover-edge-el" src="" alt=""/>
 
       <!-- 모서리 커서 감지 히트박스 -->
       <div id="reality-tear-hitbox"></div>
@@ -602,7 +613,7 @@ game_html = f"""
     </p>
   </div>
 
-  <!-- Stage 4 시간 초과 시 해석할수록 섬뜩한 오류 종료 화면 -->
+  <!-- Stage 4 시간 초과 시 오류 종료 화면 -->
   <div id="crash-screen">
     <div id="crash-text"></div>
   </div>
@@ -612,6 +623,7 @@ game_html = f"""
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const titleScreen = document.getElementById('title-screen');
+  const hudEl = document.getElementById('hud');
   const stageDisplay = document.getElementById('stage-display');
   const phaseDisplay = document.getElementById('phase-display');
   const timerDisplay = document.getElementById('timer-display');
@@ -621,8 +633,8 @@ game_html = f"""
   const crashTextEl = document.getElementById('crash-text');
   const gameContainer = document.getElementById('game-container');
   const realityFullLayer = document.getElementById('reality-full-layer');
-  const realCrackTextureEl = document.getElementById('real-crack-texture-el');
-  const realTornPaperEl = document.getElementById('real-torn-paper-el');
+  const crackClosedEl = document.getElementById('crack-closed-el');
+  const crackHoverEdgeEl = document.getElementById('crack-hover-edge-el');
   const realityTearHitbox = document.getElementById('reality-tear-hitbox');
   const clearBanner = document.getElementById('clear-banner');
   const clearTitle = document.getElementById('clear-title');
@@ -645,29 +657,24 @@ game_html = f"""
     logoBox.innerHTML = `<img src="data:image/jpeg;base64,${{logoB64}}" class="logo-img" alt="Map-Pup's Quest">`;
   }}
 
-  // 3. 평소(CLOSED) 실제 실금 사진 (균열.png / image_4f1908.png) 적용
-  const crackLineB64 = "{crack_line_b64}";
-  if (crackLineB64) {{
-    realCrackTextureEl.src = `data:image/png;base64,${{crackLineB64}}`;
-  }} else {{
-    realCrackTextureEl.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20'><path d='M0,10 Q25,4 50,11 T100,9 T150,12 T200,8' fill='none' stroke='%23ffffff' stroke-width='1.1'/></svg>";
-  }}
+  // 3. 균열.png 단일 텍스처 적용 (CLOSED & HOVER 경계선 모두 균열.png 사용)
+  const crackB64 = "{crack_b64}";
+  const crackSrc = crackB64
+    ? `data:image/png;base64,${{crackB64}}`
+    : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20'><path d='M0,10 Q25,4 50,11 T100,9 T150,12 T200,8' fill='none' stroke='%23ffffff' stroke-width='1.2'/></svg>";
 
-  // 4. 호버(HOVER) 실제 찢어진 종이 사진 (찢ㅇ겨진거.jpg) 적용
-  const tornPaperB64 = "{torn_paper_b64}";
-  if (tornPaperB64) {{
-    realTornPaperEl.src = `data:image/jpeg;base64,${{tornPaperB64}}`;
-  }}
+  crackClosedEl.src = crackSrc;
+  crackHoverEdgeEl.src = crackSrc;
 
   // =========================================================
-  // 5. 한국 지도 앱 위성지도 초기화
+  // 4. 한국 지도 앱 위성지도 초기화
   // =========================================================
   let leafletMap = null;
   const KOREA_MAP_COORDS = [
-    {{ lat: 37.6062, lng: 127.0185, zoom: 16 }}, // Stage 1: 서울 성북구 정릉·내부순환로 위성뷰
-    {{ lat: 37.4979, lng: 127.0276, zoom: 16 }}, // Stage 2: 서울 강남역·테헤란로 교차로 위성뷰
-    {{ lat: 37.5264, lng: 126.9328, zoom: 16 }}, // Stage 3: 서울 여의도 한강공원 위성뷰
-    {{ lat: 37.5729, lng: 126.9769, zoom: 16 }}  // Stage 4: 서울 광화문·세종대로 위성뷰
+    {{ lat: 37.6062, lng: 127.0185, zoom: 16 }}, // Stage 1: 서울 성북구 정릉·내부순환로
+    {{ lat: 37.4979, lng: 127.0276, zoom: 16 }}, // Stage 2: 서울 강남역·테헤란로
+    {{ lat: 37.5264, lng: 126.9328, zoom: 16 }}, // Stage 3: 서울 여의도 한강공원
+    {{ lat: 37.5729, lng: 126.9769, zoom: 16 }}  // Stage 4: 서울 광화문·세종대로
   ];
 
   function initKoreaSatelliteMap(stage) {{
@@ -700,39 +707,36 @@ game_html = f"""
   }}
 
   // =========================================================
-  // 6. 100% 실제 사진 기반 균열 배치 및 상태 제어
-  //    ① CLOSED: 균열.png 실금만 보임 (지도 투명)
-  //    ② HOVER: 찢ㅇ겨진거.jpg 종이 단면이 나타나며 그 틈으로 한국 위성지도 일부분 노출
-  //    ③ PEELED: 클릭 시 화면 전체가 한국 위성지도로 벗겨짐
+  // 5. 균열.png 기반 3단계 균열 배치 및 상태 제어
   // =========================================================
   const TEAR_CORNERS = {{
     1: {{
-      hitbox: {{ top: '0px', right: '0px', left: 'auto', bottom: 'auto' }},
-      crackPos: {{ top: '28px', right: '-14px', left: 'auto', bottom: 'auto', transform: 'rotate(38deg)' }},
-      tornPos:  {{ top: '-12px', right: '-18px', left: 'auto', bottom: 'auto', transform: 'rotate(64deg)' }},
-      hoverClip: 'polygon(68% 0%, 100% 0%, 100% 34%, 92% 31%, 84% 24%, 76% 14%)',
-      peeledClip: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+      hitbox:    {{ top: '0px', right: '0px', left: 'auto', bottom: 'auto' }},
+      closedPos: {{ top: '28px', right: '-14px', left: 'auto', bottom: 'auto', transform: 'rotate(38deg)' }},
+      hoverPos:  {{ top: '66px', right: '-26px', left: 'auto', bottom: 'auto', transform: 'rotate(38deg)' }},
+      hoverClip: 'polygon(69% 0%, 100% 0%, 100% 30%, 91% 23%, 84% 17%, 77% 9%)',
+      peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     2: {{
-      hitbox: {{ bottom: '0px', left: '0px', top: 'auto', right: 'auto' }},
-      crackPos: {{ bottom: '28px', left: '-14px', top: 'auto', right: 'auto', transform: 'rotate(38deg)' }},
-      tornPos:  {{ bottom: '-12px', left: '-18px', top: 'auto', right: 'auto', transform: 'rotate(64deg)' }},
-      hoverClip: 'polygon(0% 66%, 8% 69%, 16% 76%, 24% 86%, 32% 100%, 0% 100%)',
-      peeledClip: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+      hitbox:    {{ bottom: '0px', left: '0px', top: 'auto', right: 'auto' }},
+      closedPos: {{ bottom: '28px', left: '-14px', top: 'auto', right: 'auto', transform: 'rotate(38deg)' }},
+      hoverPos:  {{ bottom: '66px', left: '-26px', top: 'auto', right: 'auto', transform: 'rotate(38deg)' }},
+      hoverClip: 'polygon(0% 70%, 9% 77%, 16% 83%, 23% 91%, 31% 100%, 0% 100%)',
+      peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     3: {{
-      hitbox: {{ top: '0px', left: '0px', right: 'auto', bottom: 'auto' }},
-      crackPos: {{ top: '28px', left: '-14px', right: 'auto', bottom: 'auto', transform: 'rotate(-38deg)' }},
-      tornPos:  {{ top: '-12px', left: '-18px', right: 'auto', bottom: 'auto', transform: 'rotate(-64deg)' }},
-      hoverClip: 'polygon(0% 0%, 32% 0%, 24% 14%, 16% 24%, 8% 31%, 0% 34%)',
-      peeledClip: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+      hitbox:    {{ top: '0px', left: '0px', right: 'auto', bottom: 'auto' }},
+      closedPos: {{ top: '28px', left: '-14px', right: 'auto', bottom: 'auto', transform: 'rotate(-38deg)' }},
+      hoverPos:  {{ top: '66px', left: '-26px', right: 'auto', bottom: 'auto', transform: 'rotate(-38deg)' }},
+      hoverClip: 'polygon(0% 0%, 31% 0%, 23% 9%, 16% 17%, 9% 23%, 0% 30%)',
+      peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }},
     4: {{
-      hitbox: {{ bottom: '0px', right: '0px', top: 'auto', left: 'auto' }},
-      crackPos: {{ bottom: '28px', right: '-14px', top: 'auto', left: 'auto', transform: 'rotate(-38deg)' }},
-      tornPos:  {{ bottom: '-12px', right: '-18px', top: 'auto', left: 'auto', transform: 'rotate(-64deg)' }},
-      hoverClip: 'polygon(76% 86%, 84% 76%, 92% 69%, 100% 66%, 100% 100%, 68% 100%)',
-      peeledClip: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+      hitbox:    {{ bottom: '0px', right: '0px', top: 'auto', left: 'auto' }},
+      closedPos: {{ bottom: '28px', right: '-14px', top: 'auto', left: 'auto', transform: 'rotate(-38deg)' }},
+      hoverPos:  {{ bottom: '66px', right: '-26px', top: 'auto', left: 'auto', transform: 'rotate(-38deg)' }},
+      hoverClip: 'polygon(77% 91%, 84% 83%, 91% 77%, 100% 70%, 100% 100%, 69% 100%)',
+      peeledClip:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
     }}
   }};
 
@@ -742,20 +746,20 @@ game_html = f"""
     const data = TEAR_CORNERS[stage] || TEAR_CORNERS[1];
     if (state === 'CLOSED') {{
       realityFullLayer.style.opacity = '0';
-      realTornPaperEl.style.opacity = '0';
-      realCrackTextureEl.style.display = 'block';
-      realCrackTextureEl.style.opacity = stage === 4 ? '0.13' : '0.22';
+      crackHoverEdgeEl.style.opacity = '0';
+      crackClosedEl.style.display = 'block';
+      crackClosedEl.style.opacity = stage === 4 ? '0.13' : '0.22';
     }} else if (state === 'HOVER') {{
       if (leafletMap) leafletMap.invalidateSize();
-      realCrackTextureEl.style.opacity = '0';
+      crackClosedEl.style.opacity = '0';
       realityFullLayer.style.clipPath = data.hoverClip;
       realityFullLayer.style.opacity = '1';
-      realTornPaperEl.style.display = 'block';
-      realTornPaperEl.style.opacity = '1';
+      crackHoverEdgeEl.style.display = 'block';
+      crackHoverEdgeEl.style.opacity = '0.9';
     }} else if (state === 'PEELED') {{
       if (leafletMap) leafletMap.invalidateSize();
-      realCrackTextureEl.style.opacity = '0';
-      realTornPaperEl.style.opacity = '0';
+      crackClosedEl.style.opacity = '0';
+      crackHoverEdgeEl.style.opacity = '0';
       realityFullLayer.style.clipPath = data.peeledClip;
       realityFullLayer.style.opacity = '1';
     }}
@@ -769,20 +773,20 @@ game_html = f"""
     realityTearHitbox.style.left = data.hitbox.left;
     realityTearHitbox.style.right = data.hitbox.right;
 
-    realCrackTextureEl.style.top = data.crackPos.top;
-    realCrackTextureEl.style.bottom = data.crackPos.bottom;
-    realCrackTextureEl.style.left = data.crackPos.left;
-    realCrackTextureEl.style.right = data.crackPos.right;
-    realCrackTextureEl.style.transform = data.crackPos.transform;
+    crackClosedEl.style.top = data.closedPos.top;
+    crackClosedEl.style.bottom = data.closedPos.bottom;
+    crackClosedEl.style.left = data.closedPos.left;
+    crackClosedEl.style.right = data.closedPos.right;
+    crackClosedEl.style.transform = data.closedPos.transform;
 
-    realTornPaperEl.style.top = data.tornPos.top;
-    realTornPaperEl.style.bottom = data.tornPos.bottom;
-    realTornPaperEl.style.left = data.tornPos.left;
-    realTornPaperEl.style.right = data.tornPos.right;
-    realTornPaperEl.style.transform = data.tornPos.transform;
+    crackHoverEdgeEl.style.top = data.hoverPos.top;
+    crackHoverEdgeEl.style.bottom = data.hoverPos.bottom;
+    crackHoverEdgeEl.style.left = data.hoverPos.left;
+    crackHoverEdgeEl.style.right = data.hoverPos.right;
+    crackHoverEdgeEl.style.transform = data.hoverPos.transform;
 
     realityFullLayer.style.display = 'block';
-    realTornPaperEl.style.display = 'block';
+    crackHoverEdgeEl.style.display = 'block';
     realityTearHitbox.style.display = 'block';
 
     initKoreaSatelliteMap(stage);
@@ -791,8 +795,8 @@ game_html = f"""
 
   function hideRealityTear() {{
     realityFullLayer.style.display = 'none';
-    realCrackTextureEl.style.display = 'none';
-    realTornPaperEl.style.display = 'none';
+    crackClosedEl.style.display = 'none';
+    crackHoverEdgeEl.style.display = 'none';
     realityTearHitbox.style.display = 'none';
   }}
 
@@ -846,7 +850,7 @@ game_html = f"""
   setGlobalTheme(false);
 
   // =========================================================
-  // 7. 오디오 엔진 (점프스케어 없이 숨통을 조이는 극저음·심박·정전기 사운드)
+  // 6. 오디오 엔진
   // =========================================================
   let audioCtx = null;
   let horrorBgmNodes = [];
@@ -910,7 +914,6 @@ game_html = f"""
     stopDryHorrorBGM();
     try {{
       if (!audioCtx) return;
-      // 1) 서서히 숨통을 조이는 불협화음 서브 베이스 드론 (32.7Hz C1 + 34.6Hz C#1 + 46.2Hz F#1)
       const freqs = [32.70, 34.65, 46.25];
       freqs.forEach((f, idx) => {{
         const osc = audioCtx.createOscillator();
@@ -939,19 +942,15 @@ game_html = f"""
         horrorBgmNodes.push({{ osc, lfo, gain }});
       }});
 
-      // 2) 두근거리는 심장 박동(lub-dub) + 바싹 마른 초침 클릭
       let step = 0;
       const schedulePulse = () => {{
         if (gameState === 'OFF' || gameState === 'MENU' || currentStage !== 4) return;
         step++;
         const isLub = step % 2 === 1;
-        // 심박 저음 펄스
         playTone(isLub ? 44 : 36, 0.09, 'sine', isLub ? 0.22 : 0.16);
-        // 건조한 기계음 초침
         if (isLub) {{
           playDryClickPulse(115, 0.14);
         }}
-        // 불규칙하게 귓가에서 바스락거리는 미세 노이즈
         if (Math.random() < 0.28) {{
           setTimeout(() => playDryClickPulse(260, 0.05), 80);
         }}
@@ -979,7 +978,7 @@ game_html = f"""
   }}
 
   // =========================================================
-  // 8. 스테이지 난이도 & 심리적 공포 연출
+  // 7. 스테이지 난이도 & Stage 4 메시지 축적/돌파 연출
   // =========================================================
   const STAGE_CONFIG = {{
     1: {{ grid: 5,  minSteps: 6,  revealMs: 360, timeLimit: 45, hidePlayer: false, extreme: false }},
@@ -988,13 +987,14 @@ game_html = f"""
     4: {{ grid: 17, minSteps: 72, revealMs: 52,  timeLimit: 18, hidePlayer: true,  extreme: true  }}
   }};
 
-  // Stage 4에서 시간이 줄어들수록 바뀌는 불길한 심리 압박 문구
-  const CREEPY_WHISPERS = [
-    {{ at: 18, text: "where is the way?" }},
-    {{ at: 14, text: "you are walking in circles." }},
-    {{ at: 10, text: "don't look away from the screen." }},
-    {{ at: 6,  text: "it found your location." }},
-    {{ at: 3,  text: "don't turn around." }}
+  const HORROR_ACCUMULATE_PHRASES = [
+    "find the way!",
+    "Itisbehindyou.",
+    "Wrong way!",
+    "don't turn around.",
+    "IT FOUND YOU.",
+    "LOOK BEHIND YOU.",
+    "NO EXIT."
   ];
 
   let currentStage = 1;
@@ -1008,7 +1008,16 @@ game_html = f"""
   let timerInterval = null;
   let revealInterval = null;
   let bumpFlashTimer = 0;
-  let wrongWayTimeout = null;
+  let accumulatedHorrorText = "";
+  let horrorPhraseIdx = 0;
+
+  function appendHorrorMessage(customPhrase) {{
+    if (currentStage !== 4) return;
+    const phrase = customPhrase || HORROR_ACCUMULATE_PHRASES[horrorPhraseIdx % HORROR_ACCUMULATE_PHRASES.length];
+    if (!customPhrase) horrorPhraseIdx++;
+    accumulatedHorrorText += phrase;
+    phaseDisplay.innerText = accumulatedHorrorText;
+  }}
 
   function generateRandomPath(gridSize, targetLength) {{
     let bestPath = [];
@@ -1083,7 +1092,6 @@ game_html = f"""
   function setupStage(stage) {{
     clearInterval(timerInterval);
     clearInterval(revealInterval);
-    clearTimeout(wrongWayTimeout);
     clearBanner.style.display = 'none';
 
     const cfg = STAGE_CONFIG[stage];
@@ -1093,11 +1101,17 @@ game_html = f"""
     positionRealityTear(stage);
 
     if (cfg.extreme) {{
+      hudEl.classList.add('horror-overflow');
+      phaseDisplay.classList.add('horror-spill');
+      accumulatedHorrorText = "";
+      horrorPhraseIdx = 0;
       vignette.style.boxShadow = 'inset 0 0 140px 60px #000000';
       vignette.style.opacity = '1';
       gameContainer.style.borderColor = '#222222';
       startDryHorrorBGM();
     }} else {{
+      hudEl.classList.remove('horror-overflow');
+      phaseDisplay.classList.remove('horror-spill');
       vignette.style.opacity = '0';
       gameContainer.style.borderColor = '#ffffff';
       stopDryHorrorBGM();
@@ -1143,39 +1157,37 @@ game_html = f"""
     }}, cfg.revealMs);
   }}
 
-  function getCreepyWhisper(secondsLeft) {{
-    for (let item of CREEPY_WHISPERS) {{
-      if (secondsLeft >= item.at) return item.text;
-    }}
-    return "don't turn around.";
-  }}
-
   function startPlayPhase(stage) {{
     if (isTearPeeled) return;
     const cfg = STAGE_CONFIG[stage];
     gameState = 'PLAY';
-    phaseDisplay.innerText = cfg.extreme ? 'where is the way?' : 'GO!';
-    phaseDisplay.style.color = cfg.extreme ? '#666666' : '#ffffff';
-    timeLeft = cfg.timeLimit;
 
-    if (!cfg.extreme) {{
+    if (cfg.extreme) {{
+      accumulatedHorrorText = "";
+      horrorPhraseIdx = 0;
+      appendHorrorMessage();
+    }} else {{
+      phaseDisplay.innerText = 'GO!';
+      phaseDisplay.style.color = '#ffffff';
       playTone(260, 0.22, 'triangle', 0.14);
     }}
+
+    timeLeft = cfg.timeLimit;
 
     timerInterval = setInterval(() => {{
       timeLeft--;
       timerDisplay.innerText = 'TIME: ' + timeLeft + 's';
 
       if (stage === 4) {{
-        // 시간이 줄어들수록 어둠이 화면 안쪽까지 서서히 조여옴
         const elapsed = 18 - Math.max(0, timeLeft);
         const spread = 60 + elapsed * 7.5;
         vignette.style.boxShadow = `inset 0 0 165px ${{spread}}px #000000`;
 
-        // 속삭임 문구 갱신
-        phaseDisplay.innerText = getCreepyWhisper(timeLeft);
+        // 2초마다 공포 메시지가 공백 없이 계속 누적되어 칸을 뚫고 넘침
+        if (timeLeft % 2 === 0 && timeLeft > 0) {{
+          appendHorrorMessage();
+        }}
         if (timeLeft <= 6) {{
-          phaseDisplay.style.color = '#8a3b3b';
           timerDisplay.style.color = '#8a3b3b';
         }}
       }}
@@ -1198,6 +1210,8 @@ game_html = f"""
     clearInterval(revealInterval);
     stopDryHorrorBGM();
     timerDisplay.style.color = '';
+    hudEl.classList.remove('horror-overflow');
+    phaseDisplay.classList.remove('horror-spill');
 
     if (viaEasterEgg) {{
       playTone(880, 0.1, 'sine', 0.16);
@@ -1280,7 +1294,6 @@ game_html = f"""
         playTone(520 + playerStepIndex * 22, 0.08, 'square', 0.1);
       }} else {{
         playDryClickPulse(160, 0.07);
-        phaseDisplay.innerText = getCreepyWhisper(timeLeft);
       }}
 
       if (playerStepIndex === path.length - 1) {{
@@ -1296,16 +1309,7 @@ game_html = f"""
       playDryClickPulse(55, 0.24);
       playerPos = {{ x: path[0].x, y: path[0].y }};
       playerStepIndex = 0;
-      phaseDisplay.innerText = 'wrong way. it heard you.';
-      phaseDisplay.style.color = '#994444';
-
-      clearTimeout(wrongWayTimeout);
-      wrongWayTimeout = setTimeout(() => {{
-        if (gameState === 'PLAY' && currentStage === 4) {{
-          phaseDisplay.innerText = getCreepyWhisper(timeLeft);
-          phaseDisplay.style.color = timeLeft <= 6 ? '#8a3b3b' : '#666666';
-        }}
-      }}, 900);
+      appendHorrorMessage("Wrong way!");
     }} else {{
       playTone(180, 0.12, 'triangle', 0.15);
       bumpFlashTimer = 8;
@@ -1326,9 +1330,6 @@ game_html = f"""
     }}, 1100);
   }}
 
-  // =========================================================
-  // 9. 해석할수록 소름 돋는 Stage 4 시간 초과 에러 메시지 (한 줄씩 건조하게 출력)
-  // =========================================================
   function cutOffGame() {{
     gameState = 'OFF';
     setGlobalTheme(true);
@@ -1337,7 +1338,6 @@ game_html = f"""
     stopDryHorrorBGM();
     hideRealityTear();
 
-    // 전원이 툭 끊기는 건조한 릴레이 차단음
     playDryClickPulse(45, 0.25);
 
     const errorLines = [
@@ -1514,22 +1514,22 @@ game_html = f"""
     requestAnimationFrame(render);
   }}
 
-  titleScreen.addEventListener('click', startGame);
+  // =========================================================
+  // 8. 새로고침 즉시 키보드(Enter/방향키) 포커스 자동 확보
+  // =========================================================
+  function claimKeyboardFocus() {{
+    try {{
+      window.focus();
+      if (document.body) document.body.focus();
+    }} catch (e) {{}}
+  }}
 
-  document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
-  document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
-  document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
-  document.getElementById('btn-right').addEventListener('click', () => handleMove(1, 0));
-
-  document.body.addEventListener('click', () => {{
-    window.focus();
-  }});
-
-  window.addEventListener('keydown', (e) => {{
+  function handleGlobalKeydown(e) {{
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {{
       e.preventDefault();
     }}
     if (gameState === 'MENU' && (e.key === 'Enter' || e.key === ' ')) {{
+      e.preventDefault();
       startGame();
       return;
     }}
@@ -1544,7 +1544,31 @@ game_html = f"""
         }}
         break;
     }}
-  }});
+  }}
+
+  window.addEventListener('load', claimKeyboardFocus);
+  setTimeout(claimKeyboardFocus, 150);
+  setTimeout(claimKeyboardFocus, 500);
+
+  titleScreen.addEventListener('click', startGame);
+  document.getElementById('btn-up').addEventListener('click', () => handleMove(0, -1));
+  document.getElementById('btn-down').addEventListener('click', () => handleMove(0, 1));
+  document.getElementById('btn-left').addEventListener('click', () => handleMove(-1, 0));
+  document.getElementById('btn-right').addEventListener('click', () => handleMove(1, 0));
+  document.body.addEventListener('click', claimKeyboardFocus);
+
+  window.addEventListener('keydown', handleGlobalKeydown);
+
+  // Streamlit 상위 부모 창에 포커스가 머물러 있을 때도 Enter/방향키 즉시 전달
+  try {{
+    if (window.parent && window.parent !== window) {{
+      if (window.parent.__mapPupKeyHandler) {{
+        window.parent.removeEventListener('keydown', window.parent.__mapPupKeyHandler);
+      }}
+      window.parent.__mapPupKeyHandler = handleGlobalKeydown;
+      window.parent.addEventListener('keydown', handleGlobalKeydown);
+    }}
+  }} catch (e) {{}}
 
   requestAnimationFrame(render);
 }})();
