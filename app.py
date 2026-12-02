@@ -4,7 +4,7 @@ import base64
 import os
 
 st.set_page_config(
-    page_title="Map-Pup's Quest!",
+    page_title="☞︎✋︎☠︎👎︎❄︎☟︎☜︎❄︎☜︎✌︎☼︎",
     page_icon="🐾",
     layout="centered",
     initial_sidebar_state="collapsed"
@@ -737,7 +737,7 @@ game_html = f"""
     <div id="window-frame">
       <div id="window-titlebar">
         <div class="win-title-left">
-          <span>🐾 Map-Pup's Quest!</span>
+          <span>☞︎✋︎☠︎👎︎❄︎☟︎☜︎❄︎☜︎✌︎☼︎</span>
         </div>
         <div class="win-controls">
           <!-- 최소화 버튼 -->
