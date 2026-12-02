@@ -17,17 +17,27 @@ def get_base64_image(file_paths):
                 return base64.b64encode(f.read()).decode()
     return ""
 
-logo_b64 = get_base64_image([
-    "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg",
-    "Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.png",
-    "logo.png"
+# 첨부된 실제 도시 풍경 사진 및 타이틀 이미지 로드
+city_b64 = get_base64_image([
+    "ivana-cajina-4oHCnZx1umk-unsplash.jpg",
+    "city.jpg",
+    "city.png"
 ])
 
+title_bg_b64 = get_base64_image([
+    "타이틀배경.jpg",
+    "타이틀배경.png",
+    "title.jpg",
+    "title.png"
+])
+
+# Streamlit 부모 페이지 자체의 배경색을 제어할 수 있도록 기본 스타일 설정
 st.markdown("""
     <style>
         .stApp {
-            background-color: #000000;
-            color: #FFFFFF;
+            background-color: #FFFFFF;
+            color: #111111;
+            transition: background-color 0.6s ease, color 0.6s ease;
         }
         header, footer, #MainMenu, .stDeployButton {
             display: none !important;
@@ -63,14 +73,22 @@ game_html = f"""
     padding: 0;
     width: 100%;
     height: 100%;
-    background-color: #000000;
-    color: #ffffff;
+    /* 초기 타이틀 상태: 페이지 전체가 밝고 깨끗한 흰색 */
+    background-color: #ffffff;
+    color: #222222;
     font-family: 'Press Start 2P', 'Courier New', monospace;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     overflow: hidden;
+    transition: background-color 0.45s ease, color 0.45s ease;
+  }}
+
+  /* 게임 시작 시(dark-mode) 페이지 전체가 순식간에 어둡게 변함 */
+  body.dark-mode {{
+    background-color: #000000;
+    color: #ffffff;
   }}
 
   #wrapper {{
@@ -89,17 +107,30 @@ game_html = f"""
     padding: 10px 4px;
     font-size: 11px;
     letter-spacing: 1px;
-    border-bottom: 3px solid #ffffff;
+    border-bottom: 3px solid #222222;
     margin-bottom: 12px;
+    transition: border-color 0.45s ease, color 0.45s ease;
+  }}
+
+  body.dark-mode #hud {{
+    border-bottom-color: #ffffff;
   }}
 
   #game-container {{
     position: relative;
     width: 560px;
     height: 460px;
-    border: 4px solid #ffffff;
-    background-color: #000000;
+    border: 4px solid #222222;
+    background-color: #ffffff;
     overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+    transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
+  }}
+
+  body.dark-mode #game-container {{
+    border-color: #ffffff;
+    background-color: #000000;
+    box-shadow: none;
   }}
 
   canvas {{
@@ -119,6 +150,11 @@ game_html = f"""
     background-size: 100% 4px;
     pointer-events: none;
     z-index: 5;
+    opacity: 0;
+  }}
+
+  body.dark-mode .scanlines {{
+    opacity: 1;
   }}
 
   .horror-vignette {{
@@ -132,19 +168,58 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 발랄한 플래시 게임풍 타이틀 화면 (잘림 방지 레이아웃)
+     1. 타이틀 화면 (사진 3: 찢어진 종이 테두리 + 폴카닷 + 발랄한 플래시 스타일)
      ========================================================= */
   #title-screen {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(180deg, #fff5b8 0%, #ffd6e0 48%, #ff8fab 100%);
+    background-color: #ffffff;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 28px 24px 28px;
     z-index: 30;
     overflow: hidden;
+  }}
+
+  /* 사진 3(타이틀2222.jpg)을 직접 띄울 때 사용하는 배경 레이어 */
+  #title-photo-bg {{
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    display: none;
+  }}
+
+  /* 사진 3과 똑같은 폴카닷 + 찢어진 흰색 종이 테두리 벡터 폴백 레이어 */
+  #title-vector-bg {{
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.28) 2.5px, transparent 3px) 0 0 / 16px 16px,
+      linear-gradient(172deg, #fff5b8 0%, #ffd1dc 45%, #ff8fab 100%);
+    z-index: 1;
+  }}
+
+  /* 상단 우측 & 하단 좌측 흰색 찢어진 종이 테두리 SVG */
+  .torn-paper-edge-top {{
+    position: absolute;
+    top: 0; right: 0;
+    width: 55%;
+    height: 36px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+  }}
+
+  .torn-paper-edge-bottom {{
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%;
+    height: 68px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 -2px 3px rgba(0,0,0,0.1));
   }}
 
   .sparkle {{
@@ -153,6 +228,7 @@ game_html = f"""
     height: 18px;
     background: radial-gradient(circle, #ffffff 10%, rgba(255,255,255,0) 70%);
     pointer-events: none;
+    z-index: 4;
     animation: twinkle 1.8s infinite ease-in-out;
   }}
   .sparkle::before, .sparkle::after {{
@@ -165,7 +241,7 @@ game_html = f"""
   .sparkle::after {{ top: 0; left: 8px; width: 2px; height: 18px; }}
 
   @keyframes twinkle {{
-    0%, 100% {{ transform: scale(0.4) rotate(0deg); opacity: 0.3; }}
+    0%, 100% {{ transform: scale(0.4) rotate(0deg); opacity: 0.35; }}
     50% {{ transform: scale(1.25) rotate(45deg); opacity: 1; }}
   }}
 
@@ -175,18 +251,12 @@ game_html = f"""
   }}
 
   .logo-area {{
+    position: relative;
+    z-index: 5;
     align-self: flex-start;
-    margin-top: 2px;
+    margin: 22px 0 0 26px;
     animation: floatLogo 2.6s infinite ease-in-out;
     filter: drop-shadow(0 6px 10px rgba(180, 60, 100, 0.25));
-  }}
-
-  .logo-img {{
-    width: 265px;
-    max-height: 220px;
-    object-fit: contain;
-    mix-blend-mode: screen;
-    border-radius: 16px;
   }}
 
   .flash-vector-logo {{
@@ -195,7 +265,7 @@ game_html = f"""
     line-height: 0.95;
   }}
   .flash-vector-logo .top-line {{
-    font-size: 44px;
+    font-size: 46px;
     background: linear-gradient(180deg, #fff380 0%, #ff7eb3 65%, #ff4d88 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -203,8 +273,8 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
   .flash-vector-logo .sub-line {{
-    font-size: 40px;
-    margin-left: 68px;
+    font-size: 42px;
+    margin-left: 72px;
     background: linear-gradient(180deg, #80f5ff 0%, #3b82f6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -212,22 +282,25 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
 
+  /* 실제 타이틀2222.jpg가 있을 때 우측 하단 START/QUIT 위치에 투명 클릭 핫스팟 배치 */
   .menu-buttons {{
+    position: relative;
+    z-index: 6;
     align-self: flex-end;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 4px;
+    margin: 0 28px 26px 0;
   }}
 
   .flash-btn {{
     position: relative;
-    width: 190px;
-    height: 50px;
+    width: 195px;
+    height: 52px;
     border-radius: 26px;
     border: 3.5px solid #2b2d6e;
     font-family: 'Fredoka One', cursive, sans-serif;
-    font-size: 21px;
+    font-size: 22px;
     letter-spacing: 1px;
     cursor: pointer;
     overflow: hidden;
@@ -277,57 +350,33 @@ game_html = f"""
   }}
 
   /* =========================================================
-     2. 찾을 수 있는 종이 균열 이스터에그 (신경 안 쓰면 실금, 찾으면 보임)
+     2. 실제 사진 기반 종이 찢어진 균열 & 현실 도시 풍경 (사진 1 & 2)
      ========================================================= */
   #reality-tear-zone {{
     position: absolute;
-    width: 84px;
-    height: 54px;
+    width: 96px;
+    height: 62px;
     cursor: pointer;
     z-index: 18;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
   }}
 
-  #reality-tear {{
-    width: 66px;
-    height: 36px;
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    /* 평소 상태: 어두운 화면 속 종이가 살짝 찢어져 미세하게 빛이 새는 듯한 희미한 회색 실금 */
-    clip-path: polygon(
-      2% 48%, 22% 38%, 40% 45%, 58% 34%, 78% 42%, 98% 32%,
-      94% 52%, 75% 58%, 55% 50%, 36% 60%, 18% 52%
-    );
-    background: linear-gradient(90deg, #2a2a2a 0%, #555555 50%, #2a2a2a 100%);
-    box-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
-    opacity: 0.45;
+  /* 실제 종이 섬유질 단면과 사진 1(도시 교차로 항공뷰)이 합쳐진 SVG 틈새 */
+  #reality-tear-svg {{
+    width: 100%;
+    height: 100%;
+    opacity: 0.38; /* 평소엔 어두운 화면 속 희미하게 찢어진 종이 실금처럼 보임 */
+    transform: scale(0.78);
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
   }}
 
-  /* 마우스를 갖다 대면 종이 틈이 크게 찢어져 벌어지면서 현실 도시 풍경이 드러남 */
-  #reality-tear-zone:hover #reality-tear {{
-    width: 82px;
-    height: 50px;
+  #reality-tear-zone:hover #reality-tear-svg {{
     opacity: 1;
-    transform: rotate(-4deg);
-    clip-path: polygon(
-      0% 35%, 16% 18%, 34% 28%, 52% 10%, 72% 24%, 88% 8%, 100% 28%,
-      94% 68%, 76% 84%, 56% 95%, 36% 80%, 18% 90%, 4% 70%
-    );
-    /* 찢어진 종이 단면의 하얀 테두리 느낌 + 내부 현실 도시 야경/노을 풍경 */
-    background:
-      /* 창문 불빛 점들 */
-      radial-gradient(circle, #fef08a 1px, transparent 1.5px) 22% 72% / 8px 8px repeat,
-      radial-gradient(circle, #ffffff 1px, transparent 1.5px) 68% 65% / 7px 9px repeat,
-      /* 도시 빌딩 스카이라인 */
-      linear-gradient(0deg, #0f172a 0%, #1e293b 100%) 10% 100% / 16% 52% no-repeat,
-      linear-gradient(0deg, #1e293b 0%, #334155 100%) 28% 100% / 20% 72% no-repeat,
-      linear-gradient(0deg, #0f172a 0%, #1e293b 100%) 50% 100% / 16% 58% no-repeat,
-      linear-gradient(0deg, #1e293b 0%, #334155 100%) 68% 100% / 22% 76% no-repeat,
-      linear-gradient(0deg, #0f172a 0%, #1e293b 100%) 90% 100% / 14% 48% no-repeat,
-      /* 현실 하늘 (푸른 하늘 + 따뜻한 노을) */
-      linear-gradient(180deg, #2563eb 0%, #60a5fa 48%, #fcd34d 82%, #fb7185 100%);
-    filter: drop-shadow(0 0 6px #ffffff);
+    transform: scale(1.22) rotate(-3deg);
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
   }}
 
   /* =========================================================
@@ -400,9 +449,14 @@ game_html = f"""
     width: 100%;
     margin-top: 10px;
     font-size: 10px;
-    color: #aaaaaa;
+    color: #555555;
     display: flex;
     justify-content: space-between;
+    transition: color 0.45s ease;
+  }}
+
+  body.dark-mode #status-bar {{
+    color: #aaaaaa;
   }}
 
   .dpad {{
@@ -413,16 +467,26 @@ game_html = f"""
     gap: 6px;
   }}
   .dpad button {{
-    background: #000000;
-    color: #ffffff;
-    border: 2px solid #ffffff;
+    background: #ffffff;
+    color: #222222;
+    border: 2px solid #222222;
     font-size: 13px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.45s ease;
+  }}
+  body.dark-mode .dpad button {{
+    background: #000000;
+    color: #ffffff;
+    border-color: #ffffff;
   }}
   .dpad button:active {{
+    background: #ff8fab;
+    color: #ffffff;
+  }}
+  body.dark-mode .dpad button:active {{
     background: #ffffff;
     color: #000000;
   }}
@@ -446,9 +510,44 @@ game_html = f"""
       <div class="scanlines"></div>
       <div class="horror-vignette" id="vignette"></div>
 
-      <!-- 숨겨진 종이 균열 이스터에그 -->
+      <!-- 실제 종이 찢어짐 텍스처 + 현실 도시 풍경 사진이 담긴 이스터에그 균열 -->
       <div id="reality-tear-zone">
-        <div id="reality-tear"></div>
+        <svg id="reality-tear-svg" viewBox="0 0 120 76" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- 거칠고 불규칙한 실제 종이 찢어진 외곽 단면 (사진 2 참고) -->
+            <path id="paper-outer-tear" d="
+              M 4,36 L 11,31 L 17,33 L 24,25 L 31,28 L 38,20 L 45,23 L 53,14 L 61,18 L 69,12 L 77,17 L 85,10 L 94,15 L 103,9 L 112,16 L 117,24
+              L 111,33 L 115,41 L 107,49 L 101,55 L 92,53 L 84,61 L 75,58 L 66,66 L 57,62 L 48,68 L 39,61 L 30,65 L 21,57 L 12,59 L 6,49 Z
+            "/>
+            <!-- 안쪽 뚫린 현실 구멍 -->
+            <clipPath id="inner-reality-clip">
+              <path d="
+                M 11,37 L 18,34 L 25,28 L 32,31 L 39,24 L 46,27 L 54,19 L 62,22 L 70,17 L 78,21 L 86,15 L 95,20 L 104,15 L 110,23
+                L 105,32 L 108,39 L 100,46 L 93,50 L 84,49 L 76,55 L 67,53 L 58,60 L 49,56 L 40,61 L 31,55 L 22,57 L 14,50 L 9,43 Z
+              "/>
+            </clipPath>
+            <!-- 종이 섬유질 질감 필터 -->
+            <filter id="paper-grain" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise"/>
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.14 0" in="noise" result="coloredNoise"/>
+              <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="textured"/>
+              <feBlend mode="multiply" in="SourceGraphic" in2="textured"/>
+            </filter>
+          </defs>
+
+          <!-- 1. 찢어진 하얀 종이 단면 (섬유질 테두리) -->
+          <use href="#paper-outer-tear" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" filter="url(#paper-grain)"/>
+
+          <!-- 2. 그 틈 사이로 보이는 실제 현실 도시 풍경 (사진 1 삽입 또는 고해상도 폴백) -->
+          <g clip-path="url(#inner-reality-clip)">
+            <image id="reality-photo-img" x="0" y="0" width="120" height="76" preserveAspectRatio="xMidYMid slice" href=""/>
+          </g>
+
+          <!-- 3. 찢어진 안쪽 그림자 (깊이감) -->
+          <path d="
+            M 11,37 L 18,34 L 25,28 L 32,31 L 39,24 L 46,27 L 54,19 L 62,22 L 70,17 L 78,21 L 86,15 L 95,20 L 104,15 L 110,23
+          " fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="2"/>
+        </svg>
       </div>
 
       <!-- 스테이지 통과 축하 배너 -->
@@ -457,15 +556,27 @@ game_html = f"""
         <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
       </div>
 
-      <!-- 발랄한 플래시 게임풍 타이틀 화면 -->
+      <!-- 발랄한 플래시 게임풍 타이틀 화면 (사진 3 적용) -->
       <div id="title-screen">
+        <!-- 첨부된 타이틀2222.jpg가 있을 경우 전체 배경으로 표시 -->
+        <img id="title-photo-bg" src="" alt="Map-Pup's Quest Title"/>
+
+        <!-- 벡터 폴백 배경 (사진 3과 동일한 폴카닷 + 찢어진 흰색 종이 테두리) -->
+        <div id="title-vector-bg">
+          <svg class="torn-paper-edge-top" viewBox="0 0 300 36" preserveAspectRatio="none">
+            <path d="M0,0 L300,0 L300,26 L282,22 L265,27 L245,20 L225,25 L205,19 L185,24 L165,18 L145,23 L125,17 L105,21 L85,15 L65,20 L45,14 L25,18 L10,12 L0,15 Z" fill="#ffffff"/>
+          </svg>
+          <svg class="torn-paper-edge-bottom" viewBox="0 0 560 68" preserveAspectRatio="none">
+            <path d="M0,12 L22,18 L45,14 L68,22 L92,19 L115,27 L140,24 L165,33 L190,29 L215,38 L242,35 L268,44 L295,41 L322,49 L350,46 L378,54 L405,50 L432,57 L460,53 L490,59 L525,55 L560,60 L560,68 L0,68 Z" fill="#ffffff"/>
+          </svg>
+        </div>
+
         <div class="sparkle" style="top: 14%; left: 58%; animation-delay: 0s;"></div>
         <div class="sparkle" style="top: 26%; left: 82%; animation-delay: 0.5s;"></div>
         <div class="sparkle" style="top: 62%; left: 18%; animation-delay: 0.9s;"></div>
-        <div class="sparkle" style="top: 75%; left: 42%; animation-delay: 1.3s;"></div>
         <div class="sparkle" style="top: 44%; left: 48%; animation-delay: 0.3s;"></div>
 
-        <div class="logo-area">
+        <div class="logo-area" id="vector-logo-box">
           <div class="flash-vector-logo">
             <div class="top-line">♪Map-Pup's</div>
             <div class="sub-line">♥Quest!</div>
@@ -534,17 +645,57 @@ game_html = f"""
   const crashScreen = document.getElementById('crash-screen');
   const gameContainer = document.getElementById('game-container');
   const realityTearZone = document.getElementById('reality-tear-zone');
-  const realityTear = document.getElementById('reality-tear');
+  const realityTearSvg = document.getElementById('reality-tear-svg');
+  const realityPhotoImg = document.getElementById('reality-photo-img');
   const clearBanner = document.getElementById('clear-banner');
   const clearTitle = document.getElementById('clear-title');
   const clearSub = document.getElementById('clear-sub');
   const whiteoutEnding = document.getElementById('whiteout-ending');
 
-  const logoB64 = "{logo_b64}";
-  if (logoB64) {{
-    const logoArea = document.querySelector('.logo-area');
-    logoArea.innerHTML = `<img src="data:image/jpeg;base64,${{logoB64}}" class="logo-img" alt="Map-Pup's Quest">`;
+  // 1. 사진 3(타이틀2222.jpg) Base64가 존재하면 타이틀 배경으로 적용
+  const titleBgB64 = "{title_bg_b64}";
+  if (titleBgB64) {{
+    const titlePhotoBg = document.getElementById('title-photo-bg');
+    titlePhotoBg.src = `data:image/jpeg;base64,${{titleBgB64}}`;
+    titlePhotoBg.style.display = 'block';
+    document.getElementById('title-vector-bg').style.display = 'none';
+    document.getElementById('vector-logo-box').style.visibility = 'hidden';
+    // 이미지 자체에 START/QUIT 그림이 있으므로 버튼을 그 위치에 맞춰 투명하게 오버레이
+    startBtn.style.opacity = '0';
+    quitBtn.style.opacity = '0';
+    startBtn.style.width = '185px';
+    startBtn.style.height = '54px';
+    quitBtn.style.width = '185px';
+    quitBtn.style.height = '54px';
   }}
+
+  // 2. 사진 1(ivana-cajina-4oHCnZx1umk-unsplash.jpg) Base64가 존재하면 균열 내부 이미지로 적용
+  // 파일이 없을 경우를 대비해 동일한 사진(Unsplash 도시 교차로 항공뷰) URL을 폴백으로 연결
+  const cityB64 = "{city_b64}";
+  if (cityB64) {{
+    realityPhotoImg.setAttribute('href', `data:image/jpeg;base64,${{cityB64}}`);
+  }} else {{
+    realityPhotoImg.setAttribute('href', 'https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=400&q=80');
+  }}
+
+  // 부모 Streamlit 페이지 배경색까지 함께 전환하는 헬퍼 함수
+  function setGlobalTheme(isDark) {{
+    if (isDark) {{
+      document.body.classList.add('dark-mode');
+    }} else {{
+      document.body.classList.remove('dark-mode');
+    }}
+    try {{
+      const parentApp = window.parent.document.querySelector('.stApp');
+      if (parentApp) {{
+        parentApp.style.backgroundColor = isDark ? '#000000' : '#FFFFFF';
+        parentApp.style.color = isDark ? '#FFFFFF' : '#111111';
+      }}
+    }} catch (e) {{}}
+  }}
+
+  // 초기 진입 시 페이지 전체를 밝고 깨끗한 흰색으로 설정
+  setGlobalTheme(false);
 
   let audioCtx = null;
   let horrorBgmNodes = [];
@@ -622,7 +773,6 @@ game_html = f"""
     4: {{ grid: 15, minSteps: 42, revealMs: 75,  timeLimit: 18, hidePlayer: true,  extreme: true  }}
   }};
 
-  // 스테이지별 균열 위치 (구석 가장자리에 자연스럽게 배치)
   const TEAR_POSITIONS = {{
     1: {{ top: '12px', right: '14px', left: 'auto', bottom: 'auto' }},
     2: {{ bottom: '12px', left: '14px', top: 'auto', right: 'auto' }},
@@ -684,6 +834,9 @@ game_html = f"""
     setTimeout(() => playTone(659.25, 0.08, 'triangle', 0.15), 70);
     setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.15), 140);
 
+    // 게임 시작과 동시에 페이지 전체가 어둡게 반전됨
+    setGlobalTheme(true);
+
     window.focus();
     document.body.focus();
     currentStage = 1;
@@ -698,8 +851,8 @@ game_html = f"""
     realityTearZone.style.bottom = pos.bottom;
     realityTearZone.style.left = pos.left;
     realityTearZone.style.right = pos.right;
-    // Stage 4에서는 비네팅 어둠 속에 더 은은하게 숨겨짐 (찾으려면 보임)
-    realityTear.style.opacity = stage === 4 ? '0.32' : '0.48';
+    // Stage 4에서는 더 어둡게 숨겨져 있지만 유심히 보면 찾을 수 있음
+    realityTearSvg.style.opacity = stage === 4 ? '0.26' : '0.42';
   }}
 
   function setupStage(stage) {{
@@ -827,19 +980,20 @@ game_html = f"""
     }}
   }}
 
+  // 엔딩을 보면 페이지 전체가 하얀색으로 밝아진 상태로 타이틀로 복귀
   function triggerWhiteoutEnding() {{
     whiteoutEnding.style.display = 'flex';
     void whiteoutEnding.offsetWidth;
     whiteoutEnding.style.opacity = '1';
 
+    // 부모 페이지와 게임 전체 배경을 밝은 흰색 테마로 전환
+    setGlobalTheme(false);
+
     setTimeout(() => {{
       clearBanner.style.display = 'none';
       vignette.style.opacity = '0';
-      gameContainer.style.borderColor = '#ffffff';
       stageDisplay.innerText = 'STAGE 1/4';
-      stageDisplay.style.color = '#ffffff';
       phaseDisplay.innerText = 'READY';
-      phaseDisplay.style.color = '#ffffff';
       timerDisplay.innerText = 'TIME: --';
       hintText.innerText = 'STEP: 0 / 0';
       currentStage = 1;
@@ -923,6 +1077,7 @@ game_html = f"""
 
   function cutOffGame() {{
     gameState = 'OFF';
+    setGlobalTheme(true);
     clearInterval(timerInterval);
     clearInterval(revealInterval);
     stopDryHorrorBGM();
@@ -965,10 +1120,17 @@ game_html = f"""
   }}
 
   function render() {{
+    if (gameState === 'MENU') {{
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      requestAnimationFrame(render);
+      return;
+    }}
+
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (gameState === 'MENU' || gameState === 'OFF') {{
+    if (gameState === 'OFF') {{
       requestAnimationFrame(render);
       return;
     }}
