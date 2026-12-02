@@ -17,13 +17,7 @@ def get_base64_image(file_paths):
                 return base64.b64encode(f.read()).decode()
     return ""
 
-# 첨부된 실제 도시 풍경 사진 및 타이틀 이미지 로드
-city_b64 = get_base64_image([
-    "ivana-cajina-4oHCnZx1umk-unsplash.jpg",
-    "city.jpg",
-    "city.png"
-])
-
+# GitHub 리포지토리에 업로드된 이미지 파일 로드
 title_bg_b64 = get_base64_image([
     "타이틀배경.png",
     "타이틀배경.jpg",
@@ -36,7 +30,19 @@ logo_b64 = get_base64_image([
     "logo.png"
 ])
 
-# Streamlit 부모 페이지 자체의 배경색을 제어할 수 있도록 기본 스타일 설정
+tear_b64 = get_base64_image([
+    "찢ㅇ겨진거.jpg",
+    "찢겨진거.jpg",
+    "tear.jpg",
+    "tear.png"
+])
+
+city_b64 = get_base64_image([
+    "ivana-cajina-4oHCnZx1umk-unsplash.jpg",
+    "city.jpg",
+    "city.png"
+])
+
 st.markdown("""
     <style>
         .stApp {
@@ -78,7 +84,6 @@ game_html = f"""
     padding: 0;
     width: 100%;
     height: 100%;
-    /* 초기 타이틀 상태: 페이지 전체가 밝고 깨끗한 흰색 */
     background-color: #ffffff;
     color: #222222;
     font-family: 'Press Start 2P', 'Courier New', monospace;
@@ -90,7 +95,6 @@ game_html = f"""
     transition: background-color 0.45s ease, color 0.45s ease;
   }}
 
-  /* 게임 시작 시(dark-mode) 페이지 전체가 순식간에 어둡게 변함 */
   body.dark-mode {{
     background-color: #000000;
     color: #ffffff;
@@ -173,7 +177,7 @@ game_html = f"""
   }}
 
   /* =========================================================
-     1. 타이틀 화면 (사진 3: 찢어진 종이 테두리 + 폴카닷 + 발랄한 플래시 스타일)
+     1. 발랄한 플래시 게임풍 타이틀 화면
      ========================================================= */
   #title-screen {{
     position: absolute;
@@ -187,7 +191,6 @@ game_html = f"""
     overflow: hidden;
   }}
 
-  /* 사진 3(타이틀2222.jpg)을 직접 띄울 때 사용하는 배경 레이어 */
   #title-photo-bg {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -196,7 +199,6 @@ game_html = f"""
     display: none;
   }}
 
-  /* 사진 3과 똑같은 폴카닷 + 찢어진 흰색 종이 테두리 벡터 폴백 레이어 */
   #title-vector-bg {{
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -206,7 +208,6 @@ game_html = f"""
     z-index: 1;
   }}
 
-  /* 상단 우측 & 하단 좌측 흰색 찢어진 종이 테두리 SVG */
   .torn-paper-edge-top {{
     position: absolute;
     top: 0; right: 0;
@@ -259,14 +260,14 @@ game_html = f"""
     position: relative;
     z-index: 5;
     align-self: flex-start;
-    margin: 22px 0 0 26px;
+    margin: 12px 0 0 18px;
     animation: floatLogo 2.6s infinite ease-in-out;
     filter: drop-shadow(0 6px 10px rgba(180, 60, 100, 0.25));
   }}
 
   .logo-img {{
-    width: 265px;
-    max-height: 220px;
+    width: 345px;
+    max-height: 270px;
     object-fit: contain;
     mix-blend-mode: screen;
     border-radius: 16px;
@@ -295,7 +296,6 @@ game_html = f"""
     filter: drop-shadow(0 4px 0 #2b2d6e);
   }}
 
-  /* 실제 타이틀2222.jpg가 있을 때 우측 하단 START/QUIT 위치에 투명 클릭 핫스팟 배치 */
   .menu-buttons {{
     position: relative;
     z-index: 6;
@@ -363,37 +363,48 @@ game_html = f"""
   }}
 
   /* =========================================================
-     2. 실제 사진 기반 종이 찢어진 균열 & 현실 도시 풍경 (사진 1 & 2)
+     2. 실제 사진 기반 종이 찢어진 균열 & 현실 도시 풍경 이스터에그
      ========================================================= */
   #reality-tear-zone {{
     position: absolute;
-    width: 96px;
-    height: 62px;
+    width: 112px;
+    height: 76px;
     cursor: pointer;
     z-index: 18;
     display: none;
-    align-items: center;
-    justify-content: center;
-  }}
-
-  /* 실제 종이 섬유질 단면과 사진 1(도시 교차로 항공뷰)이 합쳐진 SVG 틈새 */
-  #reality-tear-svg {{
-    width: 100%;
-    height: 100%;
-    opacity: 0.38; /* 평소엔 어두운 화면 속 희미하게 찢어진 종이 실금처럼 보임 */
-    transform: scale(0.78);
+    overflow: hidden;
+    border-radius: 4px;
+    opacity: 0.34;
+    transform: scale(0.75);
     transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 58%, transparent 96%);
+    mask-image: radial-gradient(ellipse at center, #000 58%, transparent 96%);
   }}
 
-  #reality-tear-zone:hover #reality-tear-svg {{
-    opacity: 1;
-    transform: scale(1.22) rotate(-3deg);
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
+  #reality-tear-zone:hover {{
+    opacity: 1 !important;
+    transform: scale(1.25) rotate(-2deg);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.75));
+  }}
+
+  #reality-city-bg {{
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }}
+
+  #reality-tear-overlay {{
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 2;
+    mix-blend-mode: screen;
+    filter: contrast(1.15);
   }}
 
   /* =========================================================
-     3. 스테이지 클리어 배너 & 화이트아웃 엔딩
+     3. 스테이지 클리어 배너 & 화이트아웃 엔딩 & 크래시 종료
      ========================================================= */
   #clear-banner {{
     display: none;
@@ -523,44 +534,10 @@ game_html = f"""
       <div class="scanlines"></div>
       <div class="horror-vignette" id="vignette"></div>
 
-      <!-- 실제 종이 찢어짐 텍스처 + 현실 도시 풍경 사진이 담긴 이스터에그 균열 -->
+      <!-- 실제 종이 찢어진 틈 + 현실 도시 교차로 사진 이스터에그 -->
       <div id="reality-tear-zone">
-        <svg id="reality-tear-svg" viewBox="0 0 120 76" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- 거칠고 불규칙한 실제 종이 찢어진 외곽 단면 (사진 2 참고) -->
-            <path id="paper-outer-tear" d="
-              M 4,36 L 11,31 L 17,33 L 24,25 L 31,28 L 38,20 L 45,23 L 53,14 L 61,18 L 69,12 L 77,17 L 85,10 L 94,15 L 103,9 L 112,16 L 117,24
-              L 111,33 L 115,41 L 107,49 L 101,55 L 92,53 L 84,61 L 75,58 L 66,66 L 57,62 L 48,68 L 39,61 L 30,65 L 21,57 L 12,59 L 6,49 Z
-            "/>
-            <!-- 안쪽 뚫린 현실 구멍 -->
-            <clipPath id="inner-reality-clip">
-              <path d="
-                M 11,37 L 18,34 L 25,28 L 32,31 L 39,24 L 46,27 L 54,19 L 62,22 L 70,17 L 78,21 L 86,15 L 95,20 L 104,15 L 110,23
-                L 105,32 L 108,39 L 100,46 L 93,50 L 84,49 L 76,55 L 67,53 L 58,60 L 49,56 L 40,61 L 31,55 L 22,57 L 14,50 L 9,43 Z
-              "/>
-            </clipPath>
-            <!-- 종이 섬유질 질감 필터 -->
-            <filter id="paper-grain" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise"/>
-              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.14 0" in="noise" result="coloredNoise"/>
-              <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="textured"/>
-              <feBlend mode="multiply" in="SourceGraphic" in2="textured"/>
-            </filter>
-          </defs>
-
-          <!-- 1. 찢어진 하얀 종이 단면 (섬유질 테두리) -->
-          <use href="#paper-outer-tear" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" filter="url(#paper-grain)"/>
-
-          <!-- 2. 그 틈 사이로 보이는 실제 현실 도시 풍경 (사진 1 삽입 또는 고해상도 폴백) -->
-          <g clip-path="url(#inner-reality-clip)">
-            <image id="reality-photo-img" x="0" y="0" width="120" height="76" preserveAspectRatio="xMidYMid slice" href=""/>
-          </g>
-
-          <!-- 3. 찢어진 안쪽 그림자 (깊이감) -->
-          <path d="
-            M 11,37 L 18,34 L 25,28 L 32,31 L 39,24 L 46,27 L 54,19 L 62,22 L 70,17 L 78,21 L 86,15 L 95,20 L 104,15 L 110,23
-          " fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="2"/>
-        </svg>
+        <img id="reality-city-bg" src="" alt=""/>
+        <img id="reality-tear-overlay" src="" alt=""/>
       </div>
 
       <!-- 스테이지 통과 축하 배너 -->
@@ -569,12 +546,10 @@ game_html = f"""
         <p id="clear-sub">&gt;&gt; NEXT STAGE</p>
       </div>
 
-      <!-- 발랄한 플래시 게임풍 타이틀 화면 (사진 3 적용) -->
+      <!-- 발랄한 플래시 게임풍 타이틀 화면 -->
       <div id="title-screen">
-        <!-- 첨부된 타이틀2222.jpg가 있을 경우 전체 배경으로 표시 -->
-        <img id="title-photo-bg" src="" alt="Map-Pup's Quest Title"/>
+        <img id="title-photo-bg" src="" alt="Map-Pup's Quest Background"/>
 
-        <!-- 벡터 폴백 배경 (사진 3과 동일한 폴카닷 + 찢어진 흰색 종이 테두리) -->
         <div id="title-vector-bg">
           <svg class="torn-paper-edge-top" viewBox="0 0 300 36" preserveAspectRatio="none">
             <path d="M0,0 L300,0 L300,26 L282,22 L265,27 L245,20 L225,25 L205,19 L185,24 L165,18 L145,23 L125,17 L105,21 L85,15 L65,20 L45,14 L25,18 L10,12 L0,15 Z" fill="#ffffff"/>
@@ -658,14 +633,14 @@ game_html = f"""
   const crashScreen = document.getElementById('crash-screen');
   const gameContainer = document.getElementById('game-container');
   const realityTearZone = document.getElementById('reality-tear-zone');
-  const realityTearSvg = document.getElementById('reality-tear-svg');
-  const realityPhotoImg = document.getElementById('reality-photo-img');
+  const realityCityBg = document.getElementById('reality-city-bg');
+  const realityTearOverlay = document.getElementById('reality-tear-overlay');
   const clearBanner = document.getElementById('clear-banner');
   const clearTitle = document.getElementById('clear-title');
   const clearSub = document.getElementById('clear-sub');
   const whiteoutEnding = document.getElementById('whiteout-ending');
 
-// 1. 타이틀 배경(타이틀배경.png) 적용
+  // 1. 타이틀 배경 이미지 (타이틀배경.png) 적용
   const titleBgB64 = "{title_bg_b64}";
   if (titleBgB64) {{
     const titlePhotoBg = document.getElementById('title-photo-bg');
@@ -674,22 +649,28 @@ game_html = f"""
     document.getElementById('title-vector-bg').style.display = 'none';
   }}
 
-  // 2. 로고 이미지(Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg) 복구
+  // 2. 로고 이미지 (Gemini_Generated_Image_b4j4jnb4j4jnb4j4-Photoroom.jpg) 적용
   const logoB64 = "{logo_b64}";
   if (logoB64) {{
     const logoBox = document.getElementById('vector-logo-box');
     logoBox.innerHTML = `<img src="data:image/jpeg;base64,${{logoB64}}" class="logo-img" alt="Map-Pup's Quest">`;
   }}
-  // 2. 사진 1(ivana-cajina-4oHCnZx1umk-unsplash.jpg) Base64가 존재하면 균열 내부 이미지로 적용
-  // 파일이 없을 경우를 대비해 동일한 사진(Unsplash 도시 교차로 항공뷰) URL을 폴백으로 연결
+
+  // 3. 균열 내부 현실 도시 교차로 사진 적용
   const cityB64 = "{city_b64}";
   if (cityB64) {{
-    realityPhotoImg.setAttribute('href', `data:image/jpeg;base64,${{cityB64}}`);
+    realityCityBg.src = `data:image/jpeg;base64,${{cityB64}}`;
   }} else {{
-    realityPhotoImg.setAttribute('href', 'https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=400&q=80');
+    realityCityBg.src = 'https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=400&q=80';
   }}
 
-  // 부모 Streamlit 페이지 배경색까지 함께 전환하는 헬퍼 함수
+  // 4. 실제 종이 찢김 텍스처 이미지 (찢ㅇ겨진거.jpg) 적용
+  const tearB64 = "{tear_b64}";
+  if (tearB64) {{
+    realityTearOverlay.src = `data:image/jpeg;base64,${{tearB64}}`;
+  }}
+
+  // 부모 Streamlit 페이지 배경색 및 iframe 내부 테마 동시 전환
   function setGlobalTheme(isDark) {{
     if (isDark) {{
       document.body.classList.add('dark-mode');
@@ -705,7 +686,6 @@ game_html = f"""
     }} catch (e) {{}}
   }}
 
-  // 초기 진입 시 페이지 전체를 밝고 깨끗한 흰색으로 설정
   setGlobalTheme(false);
 
   let audioCtx = null;
@@ -845,7 +825,6 @@ game_html = f"""
     setTimeout(() => playTone(659.25, 0.08, 'triangle', 0.15), 70);
     setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.15), 140);
 
-    // 게임 시작과 동시에 페이지 전체가 어둡게 반전됨
     setGlobalTheme(true);
 
     window.focus();
@@ -862,8 +841,7 @@ game_html = f"""
     realityTearZone.style.bottom = pos.bottom;
     realityTearZone.style.left = pos.left;
     realityTearZone.style.right = pos.right;
-    // Stage 4에서는 더 어둡게 숨겨져 있지만 유심히 보면 찾을 수 있음
-    realityTearSvg.style.opacity = stage === 4 ? '0.26' : '0.42';
+    realityTearZone.style.opacity = stage === 4 ? '0.24' : '0.38';
   }}
 
   function setupStage(stage) {{
@@ -877,7 +855,7 @@ game_html = f"""
     stageDisplay.style.color = cfg.extreme ? '#666666' : '#ffffff';
 
     positionRealityTear(stage);
-    realityTearZone.style.display = 'flex';
+    realityTearZone.style.display = 'block';
 
     if (cfg.extreme) {{
       vignette.style.opacity = '1';
@@ -991,13 +969,11 @@ game_html = f"""
     }}
   }}
 
-  // 엔딩을 보면 페이지 전체가 하얀색으로 밝아진 상태로 타이틀로 복귀
   function triggerWhiteoutEnding() {{
     whiteoutEnding.style.display = 'flex';
     void whiteoutEnding.offsetWidth;
     whiteoutEnding.style.opacity = '1';
 
-    // 부모 페이지와 게임 전체 배경을 밝은 흰색 테마로 전환
     setGlobalTheme(false);
 
     setTimeout(() => {{
