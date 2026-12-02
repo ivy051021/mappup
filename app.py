@@ -652,21 +652,13 @@ game_html = f"""
   const clearSub = document.getElementById('clear-sub');
   const whiteoutEnding = document.getElementById('whiteout-ending');
 
-  // 1. 사진 3(타이틀2222.jpg) Base64가 존재하면 타이틀 배경으로 적용
+// 1. 타이틀 배경(타이틀배경.png)만 교체하고 로고와 START/QUIT 버튼 애니메이션은 그대로 유지
   const titleBgB64 = "{title_bg_b64}";
   if (titleBgB64) {{
     const titlePhotoBg = document.getElementById('title-photo-bg');
-    titlePhotoBg.src = `data:image/jpeg;base64,${{titleBgB64}}`;
+    titlePhotoBg.src = `data:image/png;base64,${{titleBgB64}}`;
     titlePhotoBg.style.display = 'block';
     document.getElementById('title-vector-bg').style.display = 'none';
-    document.getElementById('vector-logo-box').style.visibility = 'hidden';
-    // 이미지 자체에 START/QUIT 그림이 있으므로 버튼을 그 위치에 맞춰 투명하게 오버레이
-    startBtn.style.opacity = '0';
-    quitBtn.style.opacity = '0';
-    startBtn.style.width = '185px';
-    startBtn.style.height = '54px';
-    quitBtn.style.width = '185px';
-    quitBtn.style.height = '54px';
   }}
 
   // 2. 사진 1(ivana-cajina-4oHCnZx1umk-unsplash.jpg) Base64가 존재하면 균열 내부 이미지로 적용
